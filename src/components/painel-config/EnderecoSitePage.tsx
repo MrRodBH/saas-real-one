@@ -116,9 +116,12 @@ export function EnderecoSitePage() {
             <div className="space-y-2">
               <Label htmlFor="endereco-nome">Nome comercial</Label>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Input id="endereco-nome" value={valor} maxLength={80} placeholder="Ex.: Maria Souza Imóveis" onChange={(e) => { setNome(e.target.value); setResultado(null); }} />
+                <Input id="endereco-nome" aria-describedby="endereco-nome-ajuda" value={valor} maxLength={80} placeholder="Ex.: Maria Souza Imóveis" onChange={(e) => { setNome(e.target.value); setResultado(null); }} />
                 <Button type="submit" disabled={ocupado || valor.trim().length < 2} className="shrink-0">Ver disponibilidade</Button>
               </div>
+              <p id="endereco-nome-ajuda" className="text-sm text-muted-foreground">
+                Espaços serão substituídos por hífen ("-"). Ex.: "RM Prime Imóveis" vira "rm-prime-imoveis". Se preferir um endereço sem hífen, digite tudo junto: "rmprimeimoveis". O mesmo nome será usado no endereço do site e do painel.
+              </p>
             </div>
             {resultado?.disponivel ? (
               <div className="rounded-md border border-primary/30 bg-primary/5 p-4" role="status">
