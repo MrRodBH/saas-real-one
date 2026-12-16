@@ -44,4 +44,4 @@ Evolve the navigation regression tests explicitly and include them in final-head
 - Own-domain automation, if resumed, uses open Domain Connect (Entri rejected 2026-12-09; `docs/operations/DOMAIN_CONNECT_ROLLOUT.md`), provider only via `identifyDnsProvider`. Why: never promise a connection a provider will not perform.
 - Own-domain site address and ownership TXT come only from `src/lib/domains/site-address.ts`: main address is `www.<domain>`, root redirected at the DNS provider. Why: most providers refuse a root CNAME; the Domain Connect template fixes these names.
 - Unbound tenant domain removal revokes immediately; never-active hostnames are reusable at once. Why: owners restart from zero.
-- Site address by plan lives only in `src/lib/plan-site-address.ts`: ready address in every plan; own domain only with plan feature `OWN_DOMAIN_FEATURE`, enforced by `assertTenantOwnDomainPlan` and done by support. Why: self-service DNS failed lay customers (owner, 2026-12-11).
+- Site address by plan: `src/lib/plan-site-address.ts` only; own domain needs `OWN_DOMAIN_FEATURE` (`assertTenantOwnDomainPlan`), done by support. Why: self-service DNS failed lay customers.

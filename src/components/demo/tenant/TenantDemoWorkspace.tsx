@@ -101,7 +101,7 @@ export function TenantDemoWorkspace({ modulo }: { modulo: DemoModulo }) {
               acaoImovel={null}
             />
           ) : null}
-          {modulo === "/dados-cadastrais" ? <DemoIndisponivel titulo="Dados cadastrais" texto="Dados da imobiliária ou do corretor: documento, CRECI, e-mail e WhatsApp de contato e endereço comercial." bloquear={bloquear} /> : null}
+          {modulo === "/dados-cadastrais" ? <DemoIndisponivel titulo="Dados cadastrais" texto="Dados da imobiliária ou do corretor: logomarca, documento, CRECI, e-mail e WhatsApp de contato e endereço comercial." bloquear={bloquear} /> : null}
           {modulo === "/domains" ? <DemoIndisponivel titulo="Domínio da imobiliária" texto="Informe o endereço do seu site, publique os registros indicados no provedor do domínio e acompanhe a conexão e o certificado de segurança." bloquear={bloquear} /> : null}
           {modulo === "/faq" ? <FaqPainel ajuda={<Button asChild variant="outline"><Link to="/demonstracao" search={{ modulo: "/suporte" }}>Falar com o suporte</Link></Button>} /> : null}
           {modulo === "/suporte" ? <SuporteForm enviando={false} enviado={false} onEnviar={bloquear} /> : null}

@@ -7,6 +7,7 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { meuPerfilNoTenant } from "@/lib/api/tenant.functions";
+import { IDENTIDADE_PAINEL_KEY, obterIdentidadePainel } from "@/lib/api/tenant-identidade.functions";
 import { getTenantDomainState } from "@/lib/api/tenant-domain.functions";
 import { workspaceTenantMark, type WorkspaceTenantIdentity } from "@/components/brand/TenantBrand";
 import { PainelFrame, PainelMarca, painelLocal, painelNavItemClass, painelNavSubItemClass, painelSubDoCaminho, type PainelSub } from "@/components/workspace/PainelFrame";
@@ -46,6 +47,10 @@ export function TenantPainelShell({ tenant, children }: { tenant: WorkspaceTenan
   const { data: dominios } = useQuery({ queryKey: ["painel-site", tenant.id], queryFn: () => dominiosFn(), staleTime: 5 * 60_000, retry: false });
   const passosFn = useServerFn(obterPrimeirosPassos);
   const { data: passos } = useQuery({ queryKey: PRIMEIROS_PASSOS_KEY, queryFn: () => passosFn(), staleTime: 30_000, retry: false });
+  const identidadeFn = useServerFn(obterIdentidadePainel);
+  // O endereço da imagem vale 15 minutos; a consulta é renovada antes disso.
+  const { data: identidade } = useQuery({ queryKey: IDENTIDADE_PAINEL_KEY, queryFn: () => identidadeFn(), staleTime: 10 * 60_000, retry: false });
+  const nomeEmpresa = identidade?.nome || tenant.name;
   const resumo = passos?.ehAdmin ? resumirPrimeirosPassos(passos) : null;
   const dominioAtivo = dominios?.domains.find((d) => d.enabled && d.status === "active" && d.hostnameKind === "canonical") ?? dominios?.domains.find((d) => d.enabled && d.status === "active");
   const urlSite = dominioAtivo ? `https://${dominioAtivo.normalizedHostname}` : null;
@@ -53,9 +58,10 @@ export function TenantPainelShell({ tenant, children }: { tenant: WorkspaceTenan
   const ativo = caminho.startsWith(base) ? painelSubDoCaminho(caminho.slice(base.length)) : null;
   const local = ativo === null ? null : painelLocal(ativo);
   // Logo aprovada da RM Prime (h-24 em fundo claro), idêntica ao /painel original.
-  const logoSrc = tenant.slug === "rmprime" ? logoRmPrime.url : workspaceTenantMark(tenant);
+  // A logomarca enviada pela empresa vem primeiro; sem ela, o nome comercial da empresa.
+  const logoSrc = identidade?.logoUrl ?? (tenant.slug === "rmprime" ? logoRmPrime.url : workspaceTenantMark(tenant));
   const naHome = ativo === "";
-  const titulo = local ? (local.filho && local.filho.sub !== local.item.sub ? `${local.item.rotulo} › ${local.filho.rotulo}` : local.item.rotulo) : tenant.name;
+  const titulo = local ? (local.filho && local.filho.sub !== local.item.sub ? `${local.item.rotulo} › ${local.filho.rotulo}` : local.item.rotulo) : nomeEmpresa;
 
   const sair = (
     <Button variant="ghost" size="sm" onClick={() => void supabase.auth.signOut()} className="mt-3 w-full justify-start text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
@@ -66,7 +72,7 @@ export function TenantPainelShell({ tenant, children }: { tenant: WorkspaceTenan
   return (
     <PainelFrame
       shell="tenant-painel"
-      marca={<PainelMarca logo={logoSrc} nome={tenant.name} />}
+      marca={<PainelMarca logo={logoSrc} nome={nomeEmpresa} />}
       ativo={ativo}
       renderItem={(item, fechar) => (
         <Link key={item.rotulo} to={ROTAS[item.sub]} params={{ tenantSlug: tenant.slug }} onClick={fechar} aria-current={local?.item === item && !local.filho ? "page" : undefined} className={painelNavItemClass(local?.item === item)}>
@@ -101,7 +107,7 @@ export function TenantPainelShell({ tenant, children }: { tenant: WorkspaceTenan
       {naHome && resumo && !resumo.completo ? (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-primary/30 bg-primary/5 p-5">
           <div>
-            <h2 className="font-heading text-base font-semibold">Seja bem-vindo, {passos?.empresa || tenant.name}!</h2>
+            <h2 className="font-heading text-base font-semibold">Seja bem-vindo, {passos?.empresa || nomeEmpresa}!</h2>
             <p className="text-sm text-muted-foreground">Agora vá ao menu Configurações para completar as informações. {resumo.pendentes === 1 ? "Falta 1 etapa" : `Faltam ${resumo.pendentes} etapas`}; a próxima é: {resumo.proximo?.titulo.toLowerCase()}.</p>
           </div>
           <Button asChild><Link to="/$tenantSlug/admin/configuracoes" params={{ tenantSlug: tenant.slug }}>Ir para Configurações</Link></Button>

@@ -14,11 +14,12 @@ export function websitePreviewTarget(tenantId: string, domains: PreviewDomain[])
 
 export function websiteFramePolicy(requestUrl: string) {
   const url = new URL(requestUrl);
-  const adminDocument = /^\/(?:[^/]+\/)?(?:admin|auth)(?:\/|$)/.test(url.pathname);
   // The saved-site preview and the builder's live preview frame may be embedded by this same site only.
   const previewDocument = (url.pathname === '/' && url.searchParams.get('__preview') === '1') || url.pathname === '/previa-site';
   return {
-    source: adminDocument ? "frame-src 'self'" : "frame-src 'none'",
+    // Every document may frame this same site only: the panel is reached without a page reload from public
+    // pages, and the browser keeps enforcing the policy of the document that was loaded first.
+    source: "frame-src 'self'",
     ancestors: previewDocument ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
   };
 }

@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Mail, Rocket, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,10 +27,10 @@ import {
 import { obterSiteSettingsPreview } from "@/lib/api/site-versions.functions";
 import { createUploadTarget } from "@/lib/api/uploads.functions";
 import { registrarMidia } from "@/lib/api/media.functions";
+import { enviarImagemDoSite, problemaDaImagem } from "@/lib/site-media-upload";
 
 const STEPS = ["Modelo", "Identidade visual", "Capa", "Menu", "Rodapé e contatos", "E-mail", "Prévia e publicação"] as const;
 const LAST = STEPS.length - 1;
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 type MediaSlot = "primary_logo" | "favicon" | "hero_image";
 type Snapshot = Record<string, unknown>;
 
@@ -172,16 +171,13 @@ export function WebsiteSetupWizard() {
   });
 
   async function upload(slot: MediaSlot, file: File) {
-    if (!file.type.startsWith("image/")) return void toast.error("Envie um arquivo de imagem (PNG, JPG, WEBP ou SVG).");
-    if (file.size > MAX_IMAGE_BYTES) return void toast.error("A imagem deve ter no máximo 8 MB.");
+    const problem = problemaDaImagem(file);
+    if (problem) return void toast.error(problem);
     setUploading(slot);
     try {
-      const target = await targetFn({ data: { domain: "media", originalFileName: file.name, mimeType: file.type, size: file.size } });
-      const sent = await supabase.storage.from(target.bucket).upload(target.path, file, { upsert: false, contentType: file.type });
-      if (sent.error) throw new Error("upload_failed");
-      const row = await registerFn({ data: { uploadTargetId: target.targetId, nome: file.name.slice(0, 300), originalFileName: file.name.slice(0, 300), tipo: "image", mime_type: file.type, tamanho: file.size } });
+      const id = await enviarImagemDoSite(file, targetFn, registerFn);
       setMedia((current) => ({ ...current, [slot]: URL.createObjectURL(file) }));
-      setSnapshot((current) => (current ? { ...current, [slot]: row.id } : current));
+      setSnapshot((current) => (current ? { ...current, [slot]: id } : current));
     } catch {
       toast.error("Não foi possível enviar a imagem. Tente novamente.");
     } finally {

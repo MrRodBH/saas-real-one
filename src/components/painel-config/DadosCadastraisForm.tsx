@@ -82,7 +82,7 @@ export function DadosCadastraisForm({ inicial, podeEditar, salvando, onSalvar }:
         </div>
         {campo("cad-doc", pj ? "CNPJ" : "CPF", form.documento, (v) => set("documento", v.replace(/[^0-9A-Za-z]/g, "")), { mask: pj ? "cnpj" : "cpf", obrigatorio: true, erro: erros["documento"] })}
         {campo("cad-nome", pj ? "Razão social" : "Nome completo", form.nome, (v) => set("nome", v), { obrigatorio: true, erro: erros["nome"] })}
-        {campo("cad-fantasia", pj ? "Nome fantasia" : "Nome comercial", form.nomeComercial, (v) => set("nomeComercial", v), { dica: "Como a empresa é conhecida pelos clientes." })}
+        {campo("cad-fantasia", pj ? "Nome fantasia" : "Nome comercial", form.nomeComercial, (v) => set("nomeComercial", v), { dica: "Como a empresa é conhecida pelos clientes. É o nome mostrado no topo do painel quando não há logomarca." })}
         {campo("cad-creci", "CRECI", form.creci, (v) => set("creci", v), { obrigatorio: true, erro: erros["creci"] })}
         <div className="space-y-1.5">
           <Label htmlFor="cad-uf">UF do CRECI *</Label>

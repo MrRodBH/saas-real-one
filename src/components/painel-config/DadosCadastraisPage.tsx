@@ -3,7 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { obterCadastroEmpresa, salvarCadastroEmpresa } from "@/lib/api/tenant-cadastro.functions";
 import type { CadastroEmpresa } from "@/lib/cadastro-empresa";
+import { IDENTIDADE_PAINEL_KEY } from "@/lib/api/tenant-identidade.functions";
 import { DadosCadastraisForm } from "./DadosCadastraisForm";
+import { LogomarcaEmpresaCard } from "./LogomarcaEmpresaCard";
 import { PRIMEIROS_PASSOS_KEY } from "./PrimeirosPassosPage";
 
 const CADASTRO_KEY = ["painel-cadastro-empresa"] as const;
@@ -19,6 +21,8 @@ export function DadosCadastraisPage() {
       toast.success("Dados cadastrais salvos.");
       void queryClient.invalidateQueries({ queryKey: CADASTRO_KEY });
       void queryClient.invalidateQueries({ queryKey: PRIMEIROS_PASSOS_KEY });
+      // O nome fantasia é o nome mostrado no topo do painel.
+      void queryClient.invalidateQueries({ queryKey: IDENTIDADE_PAINEL_KEY });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível salvar."),
   });
@@ -28,6 +32,7 @@ export function DadosCadastraisPage() {
   return (
     <div className="space-y-4">
       {!data.salvo && data.ehAdmin ? <p className="mx-auto max-w-3xl rounded-md border border-primary/30 bg-primary/5 p-4 text-sm">Trouxemos o que você informou na contratação. Confira, complete e salve para concluir esta etapa.</p> : null}
+      <LogomarcaEmpresaCard podeEditar={data.ehAdmin} />
       <DadosCadastraisForm inicial={data.cadastro} podeEditar={data.ehAdmin} salvando={gravar.isPending} onSalvar={(c) => gravar.mutate(c)} />
     </div>
   );
