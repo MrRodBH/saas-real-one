@@ -1,6 +1,7 @@
 import { workspaceTenantMark } from '@/components/brand/TenantBrand';
 import { createFileRoute, Outlet, redirect, Link, useRouter } from "@tanstack/react-router";
 import { meuTenantWorkspace } from "@/lib/api/tenant.functions";
+import { IDENTIDADE_PAINEL_KEY, obterIdentidadePainel } from "@/lib/api/tenant-identidade.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { loginNavigation } from '@/lib/auth/tenant-login-navigation';
 
@@ -9,17 +10,21 @@ export const Route = createFileRoute("/_authenticated/$tenantSlug/admin")({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ ...loginNavigation(location.pathname, location.searchStr), replace: true });
   },
-  loader: async ({ params }) => {
+  loader: async ({ params, context }) => {
     const tenant = await meuTenantWorkspace();
     if (params.tenantSlug !== tenant.slug) {
       throw new Error('tenant_address_mismatch');
     }
-    return { tenant };
+    // Nome da aba: o mesmo nome da empresa mostrado no topo do painel. Uma falha aqui nunca impede a entrada.
+    const identidade = await context.queryClient
+      .ensureQueryData({ queryKey: IDENTIDADE_PAINEL_KEY, queryFn: () => obterIdentidadePainel(), staleTime: 10 * 60_000 })
+      .catch(() => null);
+    return { tenant, nomeEmpresa: identidade?.nome ?? null };
   },
   head: ({loaderData}) => {
     const icon = workspaceTenantMark(loaderData?.tenant);
     return {
-      meta: [{ title: loaderData?.tenant?.name || 'Painel da empresa' }],
+      meta: [{ title: loaderData?.nomeEmpresa || loaderData?.tenant?.name || 'Painel da empresa' }],
       links: icon ? [{rel:'icon',type:'image/png',href:icon}] : [],
     };
   },
