@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Mail, Rocket, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Rocket, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/site-templates/catalog";
 import { DEFAULT_HERO_CTA, DEFAULT_HERO_TITLE, modelFromSnapshot } from "@/lib/site-templates/model";
 import { builderErrorMessage, normalizeSocialInput, publishBlockers } from "@/lib/site-templates/builder";
+import { contactFieldProblem, maskContactPhone } from "@/lib/site-templates/contact-links";
 import { updateWebsiteStarterMenu } from "@/lib/website-builder-state";
 import {
   getTenantConfigurationDraft, getTenantWebsitePreviewTarget, publishTenantConfiguration, saveTenantConfigurationDraft,
@@ -29,7 +30,7 @@ import { createUploadTarget } from "@/lib/api/uploads.functions";
 import { registrarMidia } from "@/lib/api/media.functions";
 import { enviarImagemDoSite, problemaDaImagem } from "@/lib/site-media-upload";
 
-const STEPS = ["Modelo", "Identidade visual", "Capa", "Menu", "Rodapé e contatos", "E-mail", "Prévia e publicação"] as const;
+const STEPS = ["Modelo", "Identidade visual", "Capa", "Menu", "Rodapé e contatos", "Prévia e publicação"] as const;
 const LAST = STEPS.length - 1;
 type MediaSlot = "primary_logo" | "favicon" | "hero_image";
 type Snapshot = Record<string, unknown>;
@@ -62,8 +63,13 @@ function TemplateThumb({ id }: { id: SiteTemplateId }) {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return <label className="block space-y-1.5"><span className="text-sm font-medium">{label}</span>{children}{hint && <span className="block text-xs text-muted-foreground">{hint}</span>}</label>;
+function Field({ label, hint, problem, children }: { label: string; hint?: string; problem?: string | null; children: ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium">{label}</span>{children}
+      {problem ? <span className="block text-xs text-destructive" role="alert">{problem}</span> : hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+    </label>
+  );
 }
 
 function ImageField({ label, hint, url, busy, onPick, onRemove, wide }: {
@@ -224,6 +230,9 @@ export function WebsiteSetupWizard() {
   const inputFor = (key: string, props: React.ComponentProps<typeof Input> = {}) =>
     <Input value={text(snapshot, key)} onChange={(e) => set({ [key]: e.target.value })} {...props} />;
 
+  const phoneFor = (key: string) =>
+    <Input value={text(snapshot, key)} inputMode="tel" autoComplete="tel" placeholder="(00) 00000-0000" onChange={(e) => set({ [key]: maskContactPhone(e.target.value) })} />;
+
   const preview = <SiteLivePreview model={model} device={device} onDevice={setDevice} height={step === LAST ? 720 : 620} />;
 
   return (
@@ -276,7 +285,7 @@ export function WebsiteSetupWizard() {
           {step === 1 && (
             <div className="space-y-6">
               <Field label="Nome da imobiliária" hint="Aparece no topo do site quando não há logomarca, no rodapé e no título da página.">{inputFor("trade_name", { maxLength: 160, placeholder: "Ex.: Imobiliária Horizonte" })}</Field>
-              <ImageField label="Logomarca" hint="PNG com fundo transparente funciona melhor. Até 8 MB." url={snapshot.primary_logo ? media.primary_logo : null} busy={uploading === "primary_logo"}
+              <ImageField label="Logomarca" hint="Qualquer formato de logomarca serve: ela é ajustada ao topo e ao rodapé do modelo. Fundo transparente ou branco. Até 8 MB." url={snapshot.primary_logo ? media.primary_logo : null} busy={uploading === "primary_logo"}
                 onPick={(file) => void upload("primary_logo", file)} onRemove={() => set({ primary_logo: null })} />
               <ImageField label="Ícone da aba do navegador" hint="Imagem quadrada pequena (favicon). Opcional." url={snapshot.favicon ? media.favicon : null} busy={uploading === "favicon"}
                 onPick={(file) => void upload("favicon", file)} onRemove={() => set({ favicon: null })} />
@@ -337,9 +346,9 @@ export function WebsiteSetupWizard() {
             <div className="space-y-5">
               <div><h2 className="font-semibold">Rodapé e contatos</h2><p className="text-sm text-muted-foreground">Preencha só o que quiser mostrar; campos vazios não aparecem no site.</p></div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="WhatsApp" hint="Com DDD. Ex.: (31) 98888-0000">{inputFor("whatsapp", { inputMode: "tel", maxLength: 40 })}</Field>
-                <Field label="Telefone">{inputFor("primary_phone", { inputMode: "tel", maxLength: 40 })}</Field>
-                <Field label="E-mail de contato">{inputFor("primary_email", { type: "email", maxLength: 254 })}</Field>
+                <Field label="WhatsApp" hint="Com DDD. Ex.: (31) 98888-0000" problem={contactFieldProblem("phone", text(snapshot, "whatsapp"))}>{phoneFor("whatsapp")}</Field>
+                <Field label="Telefone" hint="Com DDD. Ex.: (31) 3333-0000" problem={contactFieldProblem("phone", text(snapshot, "primary_phone"))}>{phoneFor("primary_phone")}</Field>
+                <Field label="E-mail de contato" hint="No site, um clique neste e-mail abre o aplicativo de e-mail do visitante." problem={contactFieldProblem("email", text(snapshot, "primary_email"))}>{inputFor("primary_email", { type: "email", maxLength: 254, placeholder: "contato@suaimobiliaria.com.br" })}</Field>
                 <Field label="CRECI">{inputFor("creci_or_registration", { maxLength: 100 })}</Field>
               </div>
               <Field label="Endereço">{inputFor("address", { maxLength: 500, placeholder: "Rua, número, bairro" })}</Field>
@@ -355,24 +364,6 @@ export function WebsiteSetupWizard() {
                   <Field key={key} label={label}>{inputFor(key, { maxLength: 1000, placeholder: key === "instagram" ? "@suaimobiliaria" : "Endereço da página", onBlur: (e) => set({ [key]: normalizeSocialInput(key, e.target.value) }) })}</Field>
                 ))}
               </div>
-            </div>
-          )}
-
-          {step === 5 && (
-            <div className="space-y-4">
-              <div className="flex gap-4 rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
-                <Mail className="mt-0.5 size-6 shrink-0" aria-hidden />
-                <div className="space-y-3 text-sm">
-                  <h2 className="text-base font-semibold">A plataforma não fornece contas de e-mail</h2>
-                  <p>O Real One cuida do seu site, da hospedagem e da publicação. Caixas de e-mail (como contato@suaimobiliaria.com.br) <strong>não fazem parte do serviço</strong>.</p>
-                  <ul className="list-disc space-y-1 pl-5">
-                    <li>Continue usando o e-mail que você já tem, ou contrate um serviço de e-mail como Google Workspace, Microsoft 365 ou Zoho Mail.</li>
-                    <li>Conectar o seu domínio ao site não altera o e-mail que já funciona nele, desde que as configurações de e-mail do domínio sejam mantidas.</li>
-                    <li>As mensagens enviadas pelos formulários do site chegam no painel, em Leads.</li>
-                  </ul>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">E-mail de contato exibido no site: <strong>{text(snapshot, "primary_email") || "nenhum informado"}</strong>. Você pode alterar na etapa Rodapé e contatos.</p>
             </div>
           )}
 

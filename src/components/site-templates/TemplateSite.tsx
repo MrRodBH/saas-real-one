@@ -5,6 +5,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Facebook, Instagram, Linkedin, Mail, MapPin, Menu, MessageCircle, Phone, Search, X, Youtube } from "lucide-react";
 import { readableOn, type SiteTemplateId } from "@/lib/site-templates/catalog";
 import type { SiteModel, SitePropertyCard } from "@/lib/site-templates/model";
+import { emailHref, phoneHref } from "@/lib/site-templates/contact-links";
 import { PLATFORM_ADDRESS_BASE } from "@/lib/domains/platform-address";
 import { PlatformMark } from "@/components/brand/PlatformBrand";
 import defaultHero from "@/assets/hero.jpg";
@@ -66,14 +67,32 @@ function whatsappUrl(model: SiteModel) {
   return `https://wa.me/${digits.length <= 11 ? `55${digits}` : digits}`;
 }
 
-function Brand({ model, light, className = "" }: { model: SiteModel; light?: boolean; className?: string }) {
+/** Space given to the logo in each place; tall (stacked) and wide logos both stay readable. */
+const LOGO_SIZE = {
+  bar: "h-14 max-w-[170px] md:h-[72px] md:max-w-[260px]",
+  pill: "h-12 max-w-[150px] md:h-14 md:max-w-[220px]",
+  centered: "h-16 max-w-[220px] md:h-24 md:max-w-[340px]",
+  footer: "h-20 max-w-[260px] md:h-24 md:max-w-[300px]",
+} as const;
+
+function Brand({ model, light, className = "", size = "bar", backdrop }: {
+  model: SiteModel; light?: boolean; className?: string; size?: keyof typeof LOGO_SIZE; backdrop?: string;
+}) {
+  // On a light backdrop a logo saved with a white (or almost white) background blends in instead of showing a box.
+  const blend = !light && readableOn(backdrop ?? model.colors.background) !== "#ffffff" ? "mix-blend-multiply brightness-[1.03] contrast-[1.06]" : "";
   return (
-    <SiteLink model={model} to="/" label={`${model.name} - Início`} className={`inline-flex items-center ${className}`}>
+    <SiteLink model={model} to="/" label={`${model.name} - Início`} className={`inline-flex shrink-0 items-center ${className}`}>
       {model.logoUrl
-        ? <img src={model.logoUrl} alt={model.name} className="h-10 w-auto max-w-[200px] object-contain md:h-12" />
+        ? <img src={model.logoUrl} alt={model.name} className={`w-auto object-contain ${LOGO_SIZE[size]} ${blend}`} />
         : <span style={{ ...head, color: light ? "#fff" : "var(--rt-text)" }} className="text-xl font-semibold leading-tight md:text-2xl">{model.name}</span>}
     </SiteLink>
   );
+}
+
+/** A contact the visitor can click: opens their own e-mail app, dialer or WhatsApp. Plain text when the value is not usable. */
+function ContactLink({ model, href, className, children }: { model: SiteModel; href: string | null; className: string; children: ReactNode }) {
+  if (!href || href === "/contato") return <span className={className}>{children}</span>;
+  return <SiteLink model={model} to={href} className={`${className} transition hover:opacity-70`}>{children}</SiteLink>;
 }
 
 function ContactButton({ model, className = "", style }: { model: SiteModel; className?: string; style?: CSSProperties }) {
@@ -117,7 +136,7 @@ export function TemplateHeader({ model, overlay = false }: { model: SiteModel; o
     return (
       <header className="relative z-40 border-b border-(--rt-line) bg-(--rt-bg)">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:justify-center lg:py-7">
-          <Brand model={model} />
+          <Brand model={model} size="centered" />
           {toggle}
         </div>
         <nav className="hidden justify-center gap-10 border-t border-(--rt-line) py-4 lg:flex" aria-label="Menu">{nav()}</nav>
@@ -127,8 +146,8 @@ export function TemplateHeader({ model, overlay = false }: { model: SiteModel; o
   }
 
   const bar = (
-    <div className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 ${t === "urbano" ? "h-16" : "h-20"}`}>
-      <Brand model={model} light={light} />
+    <div className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 ${t === "urbano" ? (model.logoUrl ? "h-16 md:h-[72px]" : "h-16") : model.logoUrl ? "h-20 md:h-24" : "h-20"}`}>
+      <Brand model={model} light={light} size={t === "urbano" ? "pill" : "bar"} />
       <nav className="hidden items-center gap-8 lg:flex" aria-label="Menu">{nav()}</nav>
       <div className="flex items-center gap-2">
         <span className="hidden sm:block"><ContactButton model={model}
@@ -157,8 +176,8 @@ export function TemplateHeader({ model, overlay = false }: { model: SiteModel; o
         <div className="bg-(--rt-primary) text-(--rt-on-primary)">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-6 py-2 text-xs">
             <span className="flex flex-wrap gap-x-5 gap-y-1">
-              {c.phone && <span className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden />{c.phone}</span>}
-              {c.email && <span className="inline-flex items-center gap-1.5"><Mail className="size-3.5" aria-hidden />{c.email}</span>}
+              {c.phone && <ContactLink model={model} href={phoneHref(c.phone)} className="inline-flex items-center gap-1.5"><Phone className="size-3.5" aria-hidden />{c.phone}</ContactLink>}
+              {c.email && <ContactLink model={model} href={emailHref(c.email)} className="inline-flex items-center gap-1.5"><Mail className="size-3.5" aria-hidden />{c.email}</ContactLink>}
               {!c.phone && !c.email && <span>{model.name}</span>}
             </span>
             {model.creci && <span>CRECI {model.creci}</span>}
@@ -454,7 +473,7 @@ export function TemplateFooter({ model }: { model: SiteModel }) {
     <footer className="border-t border-(--rt-line) bg-(--rt-surface) text-(--rt-text)">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1.2fr]">
         <div>
-          <Brand model={model} />
+          <Brand model={model} size="footer" backdrop={model.colors.surface} />
           {model.about && <p className="mt-4 line-clamp-4 max-w-sm text-sm text-(--rt-muted)">{model.about}</p>}
           {socials.length > 0 && (
             <div className="mt-5 flex gap-2">
@@ -473,9 +492,9 @@ export function TemplateFooter({ model }: { model: SiteModel }) {
         <div>
           <h3 className={title} style={{ color: "var(--rt-accent)" }}>Contato</h3>
           <ul className="space-y-2.5 text-sm text-(--rt-muted)">
-            {c.phone && <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0" aria-hidden />{c.phone}</li>}
-            {c.whatsapp && <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{c.whatsapp}</li>}
-            {c.email && <li className="flex gap-2 break-all"><Mail className="mt-0.5 size-4 shrink-0" aria-hidden />{c.email}</li>}
+            {c.phone && <li><ContactLink model={model} href={phoneHref(c.phone)} className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0" aria-hidden />{c.phone}</ContactLink></li>}
+            {c.whatsapp && <li><ContactLink model={model} href={whatsappUrl(model)} className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{c.whatsapp}</ContactLink></li>}
+            {c.email && <li><ContactLink model={model} href={emailHref(c.email)} className="flex gap-2 break-all"><Mail className="mt-0.5 size-4 shrink-0" aria-hidden />{c.email}</ContactLink></li>}
             {(c.address || c.city) && <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /><span>{[c.address, c.city].filter(Boolean).join(" · ")}</span></li>}
             {model.preview && !c.phone && !c.whatsapp && !c.email && !c.address && <li>Seus contatos aparecem aqui.</li>}
           </ul>

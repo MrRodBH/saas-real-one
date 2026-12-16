@@ -11,6 +11,7 @@ import { obterSiteSettings, type SiteSettings } from "@/lib/api/site.functions";
 import { enviarLead } from "@/lib/api/catalogo.functions";
 import { attributionPayload } from "@/lib/attribution";
 import { maskPhoneBR, isValidPhoneBR, digitsOnly } from "@/lib/phone-br";
+import { emailHref, phoneHref } from "@/lib/site-templates/contact-links";
 
 type ContactLeadPayload = ReturnType<typeof attributionPayload> & {
   nome: string;
@@ -119,8 +120,8 @@ function Page() {
             {pag.hero_subtitle && <p className="text-muted-foreground text-lg mb-10">{pag.hero_subtitle}</p>}
             <div className="space-y-7">
               {endereco && <ContactLine icon={MapPin} label="Endereço" value={endereco} />}
-              {(cont.telefone || cont.whatsapp) && <ContactLine icon={Phone} label="Telefone" value={cont.telefone ?? cont.whatsapp ?? ""} />}
-              {cont.email && <ContactLine icon={Mail} label="E-mail" value={cont.email} />}
+              {(cont.telefone || cont.whatsapp) && <ContactLine icon={Phone} label="Telefone" value={cont.telefone ?? cont.whatsapp ?? ""} href={phoneHref(cont.telefone ?? cont.whatsapp ?? "")} />}
+              {cont.email && <ContactLine icon={Mail} label="E-mail" value={cont.email} href={emailHref(cont.email)} />}
               {pag.horario_atendimento && <ContactLine icon={Clock} label="Horário" value={pag.horario_atendimento} />}
             </div>
             {pag.mapa_url && (
@@ -177,7 +178,7 @@ function Page() {
   );
 }
 
-function ContactLine({ icon: Icon, label, value }: { icon: typeof MapPin; label: string; value: string }) {
+function ContactLine({ icon: Icon, label, value, href }: { icon: typeof MapPin; label: string; value: string; href?: string | null }) {
   return (
     <div className="flex items-start gap-4">
       <div className="size-11 rounded-full bg-secondary grid place-items-center text-gold shrink-0">
@@ -185,7 +186,7 @@ function ContactLine({ icon: Icon, label, value }: { icon: typeof MapPin; label:
       </div>
       <div>
         <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-1">{label}</p>
-        <p className="text-base">{value}</p>
+        {href ? <p className="text-base"><a href={href} className="break-all underline-offset-4 hover:underline">{value}</a></p> : <p className="text-base">{value}</p>}
       </div>
     </div>
   );

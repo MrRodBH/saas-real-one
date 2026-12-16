@@ -1,3 +1,4 @@
+import { contactFieldProblem } from "./contact-links";
 // Pure helpers of the website builder: input clean-up and plain-language errors.
 
 const SOCIAL_BASE: Record<string, string> = {
@@ -55,5 +56,8 @@ export function publishBlockers(snapshot: Record<string, unknown>): string[] {
   const pages = snapshot.website_selected_pages;
   if (!Array.isArray(pages) || pages.length === 0) blockers.push("Ative pelo menos uma página no menu (etapa Menu).");
   if (!text("whatsapp") && !text("primary_phone") && !text("primary_email")) blockers.push("Informe pelo menos um contato: WhatsApp, telefone ou e-mail (etapa Rodapé e contatos).");
+  if (contactFieldProblem("phone", text("whatsapp"))) blockers.push("Confira o número do WhatsApp (etapa Rodapé e contatos).");
+  if (contactFieldProblem("phone", text("primary_phone"))) blockers.push("Confira o número do telefone (etapa Rodapé e contatos).");
+  if (contactFieldProblem("email", text("primary_email"))) blockers.push("Confira o e-mail de contato (etapa Rodapé e contatos).");
   return blockers;
 }

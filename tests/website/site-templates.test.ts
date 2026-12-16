@@ -6,6 +6,7 @@ import {
 import { modelFromSnapshot } from "../../src/lib/site-templates/model";
 import { builderErrorMessage, normalizeSocialInput, publishBlockers } from "../../src/lib/site-templates/builder";
 import { isSitePreviewModel } from "../../src/lib/site-templates/preview-channel";
+import { contactFieldProblem, emailHref, maskContactPhone, phoneHref } from "../../src/lib/site-templates/contact-links";
 import { normalizeConfigurationSnapshot, validateConfigurationSnapshot } from "../../src/lib/api/configuration-registry";
 
 test("o cliente escolhe entre exatamente 6 modelos e 6 paletas, sem opção em branco", () => {
@@ -70,4 +71,30 @@ test("publicar exige nome, ao menos uma página e ao menos um contato", () => {
 test("erros técnicos viram frases compreensíveis", () => {
   expect(builderErrorMessage(new Error("configuration_invalid_social_host:instagram"))).toContain("Instagram");
   expect(builderErrorMessage(new Error("xyz_unknown_code"))).not.toContain("xyz_unknown_code");
+});
+
+test("WhatsApp e telefone são formatados enquanto a pessoa digita", () => {
+  expect(maskContactPhone("31988880000")).toBe("(31) 98888-0000");
+  expect(maskContactPhone("3133330000")).toBe("(31) 3333-0000");
+  expect(maskContactPhone("+55 31 98888-0000")).toBe("(31) 98888-0000");
+  expect(maskContactPhone("(31) 988700- 8880")).toBe("(31) 98870-0888");
+  expect(maskContactPhone("")).toBe("");
+});
+
+test("número incompleto ou e-mail mal digitado impede a publicação; campo vazio não", () => {
+  const base = { trade_name: "Imobiliária Exemplo", website_selected_pages: ["inicio"] };
+  expect(publishBlockers({ ...base, whatsapp: "(31) 98888-0000", primary_phone: "", primary_email: "contato@exemplo.com.br" })).toEqual([]);
+  expect(publishBlockers({ ...base, whatsapp: "(31) 988700- 8880" })).toEqual(["Confira o número do WhatsApp (etapa Rodapé e contatos)."]);
+  expect(publishBlockers({ ...base, whatsapp: "(31) 98888-0000", primary_phone: "(31) 3333" })).toEqual(["Confira o número do telefone (etapa Rodapé e contatos)."]);
+  expect(publishBlockers({ ...base, whatsapp: "(31) 98888-0000", primary_email: "contato@exemplo" })).toEqual(["Confira o e-mail de contato (etapa Rodapé e contatos)."]);
+  expect(contactFieldProblem("phone", "")).toBeNull();
+  expect(contactFieldProblem("email", "  ")).toBeNull();
+});
+
+test("no site, o e-mail abre o aplicativo de e-mail do visitante e o telefone abre o discador", () => {
+  expect(emailHref(" contato@exemplo.com.br ")).toBe("mailto:contato@exemplo.com.br");
+  expect(emailHref("contato@exemplo")).toBeNull();
+  expect(emailHref("")).toBeNull();
+  expect(phoneHref("(31) 98888-0000")).toBe("tel:+5531988880000");
+  expect(phoneHref("(31) 3333")).toBeNull();
 });
