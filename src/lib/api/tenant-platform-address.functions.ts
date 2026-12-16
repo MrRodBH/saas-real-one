@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
 import { readTenantOwnDomainPlan } from "@/lib/plan-site-address.server";
+import { definirEnderecoDaEmpresa, NOME_JA_ESCOLHIDO } from "./tenant-platform-address.server";
 import { isValidPlatformLabel, PLATFORM_ADDRESS_BASE, PLATFORM_ADDRESS_LIVE, platformLabelFrom, suggestPlatformLabels } from "@/lib/domains/platform-address";
 
 /** dominioProprio: incluido = o plano em vigor permite; cadastrados = domínios próprios ainda não removidos. */
@@ -73,10 +74,7 @@ export const reservarEnderecoPronto = createServerFn({ method: "POST" })
     if (!ehAdmin) throw new Error("Somente o administrador da empresa pode definir o endereço do site.");
     const nome = data.nome.toLowerCase();
     if (!isValidPlatformLabel(nome)) throw new Error("Esse nome não pode ser usado como endereço. Escolha outro.");
-    if ((await ocupados(db, tenantId, [nome])).has(nome)) throw new Error("Esse nome acabou de ser escolhido por outra empresa. Escolha outro.");
-    const agora = new Date().toISOString();
-    const { error } = await db.from("tenant_platform_addresses")
-      .upsert({ tenant_id: tenantId, label: nome, created_by: context.userId, updated_at: agora }, { onConflict: "tenant_id" });
-    if (error) throw new Error(error.code === "23505" ? "Esse nome acabou de ser escolhido por outra empresa. Escolha outro." : "Não foi possível salvar. Tente novamente.");
-    return { nome };
+    if ((await ocupados(db, tenantId, [nome])).has(nome)) throw new Error(NOME_JA_ESCOLHIDO);
+    // O mesmo nome passa a identificar o site e o endereço do painel.
+    return definirEnderecoDaEmpresa(db, { tenantId, userId: context.userId, nome, agora: new Date().toISOString() });
   });

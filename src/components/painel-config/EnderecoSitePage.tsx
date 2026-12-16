@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { CheckCircle2, ChevronDown, Globe2, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { TenantDomainWorkspace } from "@/components/domains/TenantDomainWorkspace";
@@ -34,6 +34,7 @@ export function EnderecoSitePage() {
   const [trocando, setTrocando] = useState(false);
   const [dominioAberto, setDominioAberto] = useState(false);
   const { tenantSlug } = useParams({ strict: false });
+  const navigate = useNavigate();
   const chamado = useServerFn(enviarChamadoSuporte);
   const [dominio, setDominio] = useState("");
   const [pedidoEnviado, setPedidoEnviado] = useState<string | null>(null);
@@ -58,9 +59,11 @@ export function EnderecoSitePage() {
   });
   const reserva = useMutation({
     mutationFn: (valor: string) => reservar({ data: { nome: valor } }),
-    onSuccess: () => {
+    onSuccess: ({ nome: definido }) => {
       toast.success("Endereço definido.");
       setResultado(null); setTrocando(false);
+      // O endereço do painel acompanha o nome escolhido: segue nesta mesma tela, já no endereço novo.
+      if (tenantSlug && tenantSlug !== definido) void navigate({ to: "/$tenantSlug/admin/domains", params: { tenantSlug: definido }, replace: true });
       void queryClient.invalidateQueries({ queryKey: ENDERECO_KEY });
       void queryClient.invalidateQueries({ queryKey: PRIMEIROS_PASSOS_KEY });
     },
@@ -86,7 +89,7 @@ export function EnderecoSitePage() {
           <Sparkles className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           <div>
             <h2 className="font-semibold">Quero um endereço pronto</h2>
-            <p className="text-sm text-muted-foreground">Não precisa ter domínio nem configurar nada. Digite seu nome comercial e veja na hora se está disponível.</p>
+            <p className="text-sm text-muted-foreground">Não precisa ter domínio nem configurar nada. Digite seu nome comercial e veja na hora se está disponível. O mesmo nome vale para o site e para o endereço do seu painel.</p>
           </div>
         </div>
 
@@ -99,6 +102,8 @@ export function EnderecoSitePage() {
                 ? "Seu site abre neste endereço assim que for publicado no Construtor de site."
                 : "Endereço reservado para a sua empresa. Ele começa a abrir assim que a Real One concluir a ativação dos endereços prontos — você não precisa fazer nada."}
             </p>
+            <p className="mt-2 text-sm text-muted-foreground">Endereço do seu painel: <span className="break-all font-mono">{data.base}/{data.atual}/admin</span></p>
+            {trocando ? <p className="mt-2 text-sm text-muted-foreground">Ao trocar o nome, o endereço do site e o do painel mudam juntos, e o endereço antigo do site deixa de abrir.</p> : null}
             <div className="mt-3 flex flex-wrap gap-2">
               {data.noAr ? <Button asChild size="sm"><a href={`https://${data.atual}.${data.base}`} target="_blank" rel="noreferrer">Abrir meu site</a></Button> : null}
               {data.ehAdmin && !trocando ? <Button size="sm" variant="outline" onClick={() => setTrocando(true)}>Trocar o nome</Button> : null}
@@ -119,6 +124,7 @@ export function EnderecoSitePage() {
               <div className="rounded-md border border-primary/30 bg-primary/5 p-4" role="status">
                 <p className="text-sm">Está disponível! Seu endereço será:</p>
                 <p className="mt-1 break-all font-mono text-lg">{resultado.nome}.{data.base}</p>
+                <p className="mt-1 text-sm text-muted-foreground">E o do seu painel: <span className="break-all font-mono">{data.base}/{resultado.nome}/admin</span></p>
                 <Button type="button" className="mt-3" disabled={ocupado} onClick={() => reserva.mutate(resultado.nome)}>Usar este endereço</Button>
               </div>
             ) : null}

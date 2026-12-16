@@ -3,17 +3,19 @@ import { createFileRoute, Outlet, redirect, Link, useRouter } from "@tanstack/re
 import { meuTenantWorkspace } from "@/lib/api/tenant.functions";
 import { IDENTIDADE_PAINEL_KEY, obterIdentidadePainel } from "@/lib/api/tenant-identidade.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { loginNavigation } from '@/lib/auth/tenant-login-navigation';
+import { loginNavigation, tenantPanelPath } from '@/lib/auth/tenant-login-navigation';
 
 export const Route = createFileRoute("/_authenticated/$tenantSlug/admin")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ ...loginNavigation(location.pathname, location.searchStr), replace: true });
   },
-  loader: async ({ params, context }) => {
+  loader: async ({ params, context, location }) => {
     const tenant = await meuTenantWorkspace();
+    // The address name is navigation only: access comes from the verified membership above.
+    // A stale name (changed with the ready address) opens the same screen under the current one.
     if (params.tenantSlug !== tenant.slug) {
-      throw new Error('tenant_address_mismatch');
+      throw redirect({ href: tenantPanelPath(tenant.slug, location.pathname, location.searchStr), replace: true });
     }
     // Nome da aba: o mesmo nome da empresa mostrado no topo do painel. Uma falha aqui nunca impede a entrada.
     const identidade = await context.queryClient

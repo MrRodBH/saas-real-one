@@ -17,6 +17,12 @@ export function tenantReturnPath(slug: string, candidate: unknown): string {
   } catch { return fallback; }
 }
 
+/** Same panel screen under the company's current address name (old saved links keep opening). */
+export function tenantPanelPath(slug: string, pathname: string, search = ''): string {
+  const rest = /^\/[^/]+(\/admin(?:\/.*)?)$/.exec(pathname)?.[1] ?? '/admin';
+  return tenantReturnPath(slug, `/${slug}${rest}${search}`);
+}
+
 export function loginNavigation(pathname: string, search = '') {
   const match = /^\/([^/]+)\/(admin(?:\/.*)?|auth)\/?$/.exec(pathname);
   if (!match || !validTenantLoginSlug(match[1])) return { to: '/auth' as const };

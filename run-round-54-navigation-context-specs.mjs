@@ -31,7 +31,8 @@ for (const slug of ['fixture-one','fixture-two','fixture-three']) {
  fixture.identityFail=false;
  fixture.calls-=1;
  assert.equal(fixture.calls,before+1,'explicit slug must still resolve server authority');
- await assert.rejects(()=>Route.loader({params:{tenantSlug:'another-tenant'},context}),/tenant_address_mismatch/);
+ // A stale address name never opens another company: it lands on the same screen of the server-resolved one.
+ await assert.rejects(()=>Route.loader({params:{tenantSlug:'another-tenant'},context,location:{pathname:'/another-tenant/admin/memberships',searchStr:'?item=draft'}}),e=>e.redirect&&e.href===`/${slug}/admin/memberships?item=draft`&&e.replace===true);
 }
 for(const tenant of [null,'stale-impersonation-selection']) {
  fixture.tenant=tenant;fixture.super=true;
