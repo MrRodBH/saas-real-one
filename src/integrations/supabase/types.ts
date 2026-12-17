@@ -6328,6 +6328,48 @@ export type Database = {
           },
         ]
       }
+      tenant_contact_email_verifications: {
+        Row: {
+          confirmed_at: string | null
+          email: string
+          expires_at: string
+          id: string
+          requested_by: string
+          sent_at: string
+          tenant_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          email: string
+          expires_at: string
+          id?: string
+          requested_by: string
+          sent_at?: string
+          tenant_id: string
+          token_hash: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          requested_by?: string
+          sent_at?: string
+          tenant_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_contact_email_verifications_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_domains: {
         Row: {
           activated_at: string | null

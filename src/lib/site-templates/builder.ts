@@ -48,8 +48,8 @@ export function builderErrorMessage(error: unknown): string {
   return "Não foi possível salvar agora. Suas alterações continuam nesta tela; tente novamente.";
 }
 
-/** What is still missing before the website can be published. */
-export function publishBlockers(snapshot: Record<string, unknown>): string[] {
+/** What is still missing before the website can be published. `emailConfirmed` is omitted only where the confirmation is unknown (the server always checks it). */
+export function publishBlockers(snapshot: Record<string, unknown>, options: { emailConfirmed?: boolean } = {}): string[] {
   const text = (key: string) => (typeof snapshot[key] === "string" ? (snapshot[key] as string).trim() : "");
   const blockers: string[] = [];
   if (!text("trade_name")) blockers.push("Informe o nome da imobiliária (etapa Identidade visual).");
@@ -59,5 +59,6 @@ export function publishBlockers(snapshot: Record<string, unknown>): string[] {
   if (contactFieldProblem("phone", text("whatsapp"))) blockers.push("Confira o número do WhatsApp (etapa Rodapé e contatos).");
   if (contactFieldProblem("phone", text("primary_phone"))) blockers.push("Confira o número do telefone (etapa Rodapé e contatos).");
   if (contactFieldProblem("email", text("primary_email"))) blockers.push("Confira o e-mail de contato (etapa Rodapé e contatos).");
+  else if (text("primary_email") && options.emailConfirmed === false) blockers.push("Confirme o e-mail de contato pelo link enviado para ele (etapa Rodapé e contatos).");
   return blockers;
 }

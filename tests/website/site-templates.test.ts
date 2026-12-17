@@ -98,3 +98,10 @@ test("no site, o e-mail abre o aplicativo de e-mail do visitante e o telefone ab
   expect(phoneHref("(31) 98888-0000")).toBe("tel:+5531988880000");
   expect(phoneHref("(31) 3333")).toBeNull();
 });
+
+test("e-mail de contato preenchido só deixa publicar depois de confirmado", () => {
+  const base = { trade_name: "Imob", website_selected_pages: ["inicio"], whatsapp: "(31) 98888-0000", primary_email: "contato@exemplo.com.br" };
+  expect(publishBlockers(base, { emailConfirmed: false })).toEqual(["Confirme o e-mail de contato pelo link enviado para ele (etapa Rodapé e contatos)."]);
+  expect(publishBlockers(base, { emailConfirmed: true })).toEqual([]);
+  expect(publishBlockers({ ...base, primary_email: "" }, { emailConfirmed: false })).toEqual([]);
+});

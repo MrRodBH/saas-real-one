@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AnuncieRouteImport } from './routes/anuncie'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConfirmarEmailRouteImport } from './routes/confirmar-email'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as ContratarRouteImport } from './routes/contratar'
 import { Route as DemonstracaoRouteImport } from './routes/demonstracao'
@@ -165,6 +166,11 @@ const AnuncieRoute = AnuncieRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmarEmailRoute = ConfirmarEmailRouteImport.update({
+  id: '/confirmar-email',
+  path: '/confirmar-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContatoRoute = ContatoRouteImport.update({
@@ -939,6 +945,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
+  '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
   '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
@@ -1078,6 +1085,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
+  '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
   '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
@@ -1214,6 +1222,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
+  '/confirmar-email': typeof ConfirmarEmailRoute
   '/contato': typeof ContatoRoute
   '/contratar': typeof ContratarRoute
   '/demonstracao': typeof DemonstracaoRoute
@@ -1355,6 +1364,7 @@ export interface FileRouteTypes {
     | '/'
     | '/anuncie'
     | '/auth'
+    | '/confirmar-email'
     | '/contato'
     | '/contratar'
     | '/demonstracao'
@@ -1494,6 +1504,7 @@ export interface FileRouteTypes {
     | '/'
     | '/anuncie'
     | '/auth'
+    | '/confirmar-email'
     | '/contato'
     | '/contratar'
     | '/demonstracao'
@@ -1629,6 +1640,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/anuncie'
     | '/auth'
+    | '/confirmar-email'
     | '/contato'
     | '/contratar'
     | '/demonstracao'
@@ -1770,6 +1782,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AnuncieRoute: typeof AnuncieRoute
   AuthRoute: typeof AuthRoute
+  ConfirmarEmailRoute: typeof ConfirmarEmailRoute
   ContatoRoute: typeof ContatoRoute
   ContratarRoute: typeof ContratarRoute
   DemonstracaoRoute: typeof DemonstracaoRoute
@@ -1837,6 +1850,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirmar-email': {
+      id: '/confirmar-email'
+      path: '/confirmar-email'
+      fullPath: '/confirmar-email'
+      preLoaderRoute: typeof ConfirmarEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contato': {
@@ -3105,6 +3125,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AnuncieRoute: AnuncieRoute,
   AuthRoute: AuthRoute,
+  ConfirmarEmailRoute: ConfirmarEmailRoute,
   ContatoRoute: ContatoRoute,
   ContratarRoute: ContratarRoute,
   DemonstracaoRoute: DemonstracaoRoute,

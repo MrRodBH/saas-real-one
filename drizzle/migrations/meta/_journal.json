@@ -148,6 +148,13 @@
       "when": 1796830192560,
       "tag": "0020_domain_removal_immediate_reuse",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797525696704,
+      "tag": "0021_tenant_contact_email_verifications",
+      "breakpoints": true
     }
   ]
 }

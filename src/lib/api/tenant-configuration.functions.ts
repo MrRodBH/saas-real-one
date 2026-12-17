@@ -4,6 +4,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
 import { requirePublicTenantFromRequest } from "@/lib/tenant.server";
 import { websitePreviewTarget } from "@/lib/website-preview-policy";
+import { EMAIL_NAO_CONFIRMADO } from "@/lib/site-templates/contact-email-confirmation";
 import {
   CONFIGURATION_DOMAINS,
   CONFIGURATION_REGISTRY,
@@ -229,6 +230,11 @@ export const publishTenantConfiguration = createServerFn({ method: "POST" })
     const state = await loadTenantConfigurationState(trusted(context), "visualizar");
     if (!state.draft) throw new Error("configuration_draft_not_found");
     await assertConfigurationMediaReferences(auth.tenantId, state.draft.snapshot);
+    // E-mail de contato só vai ao ar depois de confirmado pelo link recebido na própria caixa.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { emailDeContatoLiberado } = await import("@/lib/api/tenant-contact-email.server");
+    const rascunho = state.draft.snapshot as unknown as Record<string, unknown>;
+    if (!(await emailDeContatoLiberado(supabaseAdmin, auth.tenantId, rascunho["primary_email"], new Date()))) throw new Error(EMAIL_NAO_CONFIRMADO);
     return executeTenantConfigurationRpc<{
       id: string;
       revision: number;

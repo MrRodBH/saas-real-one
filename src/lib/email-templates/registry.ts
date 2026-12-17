@@ -22,6 +22,7 @@ import { template as definirSenhaTemplate } from './definir-senha'
 import { template as senhaAlteradaTemplate } from './senha-alterada'
 import { template as boasVindasContratacaoTemplate } from './boas-vindas-contratacao'
 import { template as chamadoSuporteTemplate } from './chamado-suporte'
+import { template as confirmarEmailContatoTemplate } from './confirmar-email-contato'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'novo-lead': novoLeadTemplate,
@@ -29,4 +30,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'senha-alterada': senhaAlteradaTemplate,
   'boas-vindas-contratacao': boasVindasContratacaoTemplate,
   'chamado-suporte': chamadoSuporteTemplate,
+  'confirmar-email-contato': confirmarEmailContatoTemplate,
 }

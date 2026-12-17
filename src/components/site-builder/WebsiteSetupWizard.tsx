@@ -13,6 +13,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { SiteLivePreview, type PreviewDevice } from "./SiteLivePreview";
+import { ContactEmailConfirmation, useContactEmailConfirmation } from "./ContactEmailConfirmation";
 import {
   DEFAULT_SITE_PAGES, SITE_PAGES, SITE_PALETTES, SITE_PALETTE_IDS, SITE_TEMPLATES, SITE_TEMPLATE_IDS,
   isHexColor, isSitePaletteId, paletteToConfiguration, resolveTemplate,
@@ -120,6 +121,7 @@ export function WebsiteSetupWizard() {
   const [uploading, setUploading] = useState<MediaSlot | null>(null);
   const [confirming, setConfirming] = useState(false);
   const lastSaved = useRef("");
+  const emailConfirmation = useContactEmailConfirmation(typeof snapshot?.primary_email === "string" ? snapshot.primary_email : "");
 
   useEffect(() => {
     if (!state.data || snapshot) return;
@@ -207,7 +209,7 @@ export function WebsiteSetupWizard() {
   const accent = isHexColor(snapshot.accent_color) ? snapshot.accent_color : palette.colors.accent;
   const pages = (Array.isArray(snapshot.website_selected_pages) ? snapshot.website_selected_pages : DEFAULT_SITE_PAGES) as SitePageKey[];
   const unsaved = lastSaved.current !== JSON.stringify(snapshot);
-  const blockers = publishBlockers(snapshot);
+  const blockers = publishBlockers(snapshot, { emailConfirmed: emailConfirmation.estado === "confirmado" });
   const published = state.data?.published ?? null;
   const hasDraft = !!state.data?.draft;
   const siteUrl = address.data?.url ?? null;
@@ -348,7 +350,10 @@ export function WebsiteSetupWizard() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="WhatsApp" hint="Com DDD. Ex.: (31) 98888-0000" problem={contactFieldProblem("phone", text(snapshot, "whatsapp"))}>{phoneFor("whatsapp")}</Field>
                 <Field label="Telefone" hint="Com DDD. Ex.: (31) 3333-0000" problem={contactFieldProblem("phone", text(snapshot, "primary_phone"))}>{phoneFor("primary_phone")}</Field>
-                <Field label="E-mail de contato" hint="No site, um clique neste e-mail abre o aplicativo de e-mail do visitante." problem={contactFieldProblem("email", text(snapshot, "primary_email"))}>{inputFor("primary_email", { type: "email", maxLength: 254, placeholder: "contato@suaimobiliaria.com.br" })}</Field>
+                <div className="space-y-2">
+                  <Field label="E-mail de contato" hint="No site, um clique neste e-mail abre o aplicativo de e-mail do visitante." problem={contactFieldProblem("email", text(snapshot, "primary_email"))}>{inputFor("primary_email", { type: "email", maxLength: 254, placeholder: "contato@suaimobiliaria.com.br" })}</Field>
+                  <ContactEmailConfirmation confirmacao={emailConfirmation} />
+                </div>
                 <Field label="CRECI">{inputFor("creci_or_registration", { maxLength: 100 })}</Field>
               </div>
               <Field label="Endereço">{inputFor("address", { maxLength: 500, placeholder: "Rua, número, bairro" })}</Field>
