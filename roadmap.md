@@ -10,7 +10,8 @@
 - [x] Etapa 3b: campo de tour no cadastro, vídeo único sem descarte silencioso, validação dos quatro provedores e projeção pública seguras.
 - [x] Etapa 3b: owner aprovou exibir os quatro provedores na ficha, iniciados pelo visitante e com link alternativo. Reprodutores isolados preservam a proteção do SaaS.
 - [ ] Etapa 3b (owner): publicar e conferir salvar/reabrir vídeo e tour num imóvel, com links reais após publicar.
-- [ ] Etapa 3c: métricas e rastreamento; identificar o que já existe e os identificadores necessários do owner.
+- [x] Etapa 3c: métricas — a tela de Marketing e o aviso de cookies já existiam, mas só a visita de página era registrada; agora fichas vistas, formulários enviados e cliques em WhatsApp, telefone e e-mail também são, e o Tag Manager aparece como indisponível.
+- [ ] Etapa 3c (owner): colar o ID de medição do Google Analytics 4 (G-...) em Marketing › Pixels e métricas, publicar e conferir no Tempo real do Analytics.
 - [ ] Etapa 3d: domínio próprio; verificar o estado real antes de executar, preservando conexão pelo suporte e regras do plano.
 
 ## Fase 1 — Reset total (estado zero)

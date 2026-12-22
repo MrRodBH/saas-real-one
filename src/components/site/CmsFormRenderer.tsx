@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { obterFormPublicoPorSlug, submeterFormulario } from "@/lib/api/forms.functions";
+import { trackPublicEvent } from "@/lib/tracking/public-events";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,6 +80,7 @@ export function CmsFormRenderer({ slug, className }: Props) {
     onSuccess: (res) => {
       setSubmitted(true);
       toast.success(res.message);
+      void trackPublicEvent("submit_public_form", { formKey: slug.slice(0, 100), formType: "formulario" });
       const redirect = (data?.form as { config?: { redirect_url?: string } } | null)?.config?.redirect_url;
       if (redirect) setTimeout(() => { window.location.href = redirect; }, 800);
     },

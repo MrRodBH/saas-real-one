@@ -4,6 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { obterSiteSettings } from "@/lib/api/site.functions";
 import { metaTrack, metaEventId, metaBrowserIds } from "@/lib/meta-pixel";
 import { enviarEventoMetaCAPI } from "@/lib/api/meta.functions";
+import { trackPublicEvent } from "@/lib/tracking/public-events";
 
 export function WhatsAppFab() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -37,6 +38,7 @@ export function WhatsAppFab() {
       onClick={() => {
         // Marca origem "sticky" caso o usuário volte e preencha um formulário.
         import("@/lib/attribution").then((m) => m.setOriginOverride("WhatsApp", 60)).catch(() => {});
+        void trackPublicEvent("whatsapp_click", { placement: "botao-flutuante" });
         const event_id = metaEventId();
         metaTrack("Contact", { content_name: "whatsapp_fab" }, event_id);
         const ids = metaBrowserIds();

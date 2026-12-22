@@ -6,6 +6,7 @@ import { ArrowRight, Facebook, Instagram, Linkedin, Mail, MapPin, Menu, MessageC
 import { readableOn, type SiteTemplateId } from "@/lib/site-templates/catalog";
 import type { SiteModel, SitePropertyCard } from "@/lib/site-templates/model";
 import { emailHref, phoneHref } from "@/lib/site-templates/contact-links";
+import { trackContactLink } from "@/lib/tracking/public-events";
 import { PLATFORM_ADDRESS_BASE } from "@/lib/domains/platform-address";
 import { PlatformMark } from "@/components/brand/PlatformBrand";
 import defaultHero from "@/assets/hero.jpg";
@@ -56,7 +57,7 @@ function SiteLink({ model, to, className, style, children, onNavigate, label }: 
 }) {
   if (model.preview) return <a href="#" aria-label={label} className={className} style={style} onClick={(e) => e.preventDefault()}>{children}</a>;
   if (/^(https?:\/\/|mailto:|tel:)/i.test(to)) {
-    return <a href={to} aria-label={label} target={/^https?:/i.test(to) ? "_blank" : undefined} rel="noopener noreferrer" className={className} style={style} onClick={onNavigate}>{children}</a>;
+    return <a href={to} aria-label={label} target={/^https?:/i.test(to) ? "_blank" : undefined} rel="noopener noreferrer" className={className} style={style} onClick={() => { trackContactLink(to, "site"); onNavigate?.(); }}>{children}</a>;
   }
   return <Link to={to as never} aria-label={label} className={className} style={style} onClick={onNavigate}>{children}</Link>;
 }

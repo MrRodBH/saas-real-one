@@ -12,6 +12,7 @@ import { enviarLead } from "@/lib/api/catalogo.functions";
 import { attributionPayload } from "@/lib/attribution";
 import { maskPhoneBR, isValidPhoneBR, digitsOnly } from "@/lib/phone-br";
 import { emailHref, phoneHref } from "@/lib/site-templates/contact-links";
+import { trackContactLink, trackPublicEvent } from "@/lib/tracking/public-events";
 
 type ContactLeadPayload = ReturnType<typeof attributionPayload> & {
   nome: string;
@@ -56,6 +57,7 @@ function Page() {
     mutationFn: (p: ContactLeadPayload) => enviarLead({ data: p }),
     onSuccess: () => {
       toast.success("Mensagem enviada! Retornaremos em breve.");
+      void trackPublicEvent("submit_public_form", { formKey: "contato", formType: "lead" });
       (document.getElementById("contato-form") as HTMLFormElement | null)?.reset();
       setTelefone(""); setConsent(false);
     },
@@ -186,7 +188,7 @@ function ContactLine({ icon: Icon, label, value, href }: { icon: typeof MapPin; 
       </div>
       <div>
         <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-1">{label}</p>
-        {href ? <p className="text-base"><a href={href} className="break-all underline-offset-4 hover:underline">{value}</a></p> : <p className="text-base">{value}</p>}
+        {href ? <p className="text-base"><a href={href} onClick={() => trackContactLink(href, "contato")} className="break-all underline-offset-4 hover:underline">{value}</a></p> : <p className="text-base">{value}</p>}
       </div>
     </div>
   );

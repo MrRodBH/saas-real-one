@@ -14,8 +14,11 @@ import { Label } from "@/components/ui/label";
 import {
   disableTenantTrackingConnector,
   listTenantTrackingConnectors,
+  listTenantTrackingEventBindings,
   publishTenantTrackingConnector,
+  saveTenantTrackingEventBindings,
 } from "@/lib/api/tenant-tracking.functions";
+import { bindingsWithVisitorEvents } from "@/lib/tracking/public-events";
 
 type Provider = "META_PIXEL" | "GOOGLE_ANALYTICS" | "GOOGLE_TAG_MANAGER";
 const INFO: Record<Provider, { titulo: string; ajuda: string; exemplo: string; categoria: "MARKETING" | "ANALYTICS" }> = {
@@ -32,7 +35,7 @@ function mensagem(e: unknown) {
   return "Não foi possível salvar. Tente novamente.";
 }
 
-type Conn = { id: string; providerKey: string; providerIdentifier: string | null; enabled: boolean; rowVersion: number; updatedAt?: string | null };
+type Conn = { id: string; providerKey: string; providerIdentifier: string | null; enabled: boolean; rowVersion: number; eventBindingVersion: number; updatedAt?: string | null };
 
 function CartaoPixel({ conn }: { conn: Conn }) {
   const p = conn.providerKey as Provider;
@@ -40,12 +43,26 @@ function CartaoPixel({ conn }: { conn: Conn }) {
   const qc = useQueryClient();
   const publicar = useServerFn(publishTenantTrackingConnector);
   const desativar = useServerFn(disableTenantTrackingConnector);
+  const listarEventos = useServerFn(listTenantTrackingEventBindings);
+  const salvarEventos = useServerFn(saveTenantTrackingEventBindings);
+  // O Tag Manager executa códigos de terceiros no site e segue desligado pela proteção atual.
+  const indisponivel = p === "GOOGLE_TAG_MANAGER";
   const [valor, setValor] = useState(conn.providerIdentifier ?? "");
   useEffect(() => setValor(conn.providerIdentifier ?? ""), [conn.providerIdentifier]);
   const atualizar = () => qc.invalidateQueries({ queryKey: ["painel", "marketing"] });
 
   const salvarM = useMutation({
-    mutationFn: () => publicar({ data: { connectorId: conn.id, expectedRowVersion: conn.rowVersion, config: { providerKey: p, providerIdentifier: valor.trim(), schemaVersion: 1, enabled: true, consentCategory: info.categoria } } }),
+    mutationFn: async () => {
+      // Liga visitas, fichas vistas, formulários e cliques de contato antes de ativar o código.
+      let rowVersion = conn.rowVersion;
+      const eventos = bindingsWithVisitorEvents(await listarEventos({ data: { connectorId: conn.id } }));
+      if (eventos) {
+        const salvo = await salvarEventos({ data: { connectorId: conn.id, expectedBindingVersion: conn.eventBindingVersion, bindings: eventos } });
+        rowVersion = salvo.rowVersion;
+      }
+      return publicar({ data: { connectorId: conn.id, expectedRowVersion: rowVersion, config: { providerKey: p, providerIdentifier: valor.trim(), schemaVersion: 1, enabled: true, consentCategory: info.categoria } } });
+    },
+    onSettled: () => { void atualizar(); },
     onSuccess: () => { toast.success("Salvo e ativo no site."); void atualizar(); },
     onError: (e) => toast.error(mensagem(e)),
   });
@@ -60,17 +77,17 @@ function CartaoPixel({ conn }: { conn: Conn }) {
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div>
           <CardTitle className="text-base">{info.titulo}</CardTitle>
-          <CardDescription>{info.ajuda}</CardDescription>
+          <CardDescription>{indisponivel ? "Ainda não disponível. Use o Google Analytics 4 para medir visitas e contatos." : info.ajuda}</CardDescription>
         </div>
-        {conn.enabled ? <Badge className="bg-primary text-primary-foreground"><CheckCircle2 className="mr-1 h-3 w-3" />Ativo</Badge> : <Badge variant="secondary">Inativo</Badge>}
+        {indisponivel ? <Badge variant="outline">Indisponível</Badge> : conn.enabled ? <Badge className="bg-primary text-primary-foreground"><CheckCircle2 className="mr-1 h-3 w-3" />Ativo</Badge> : <Badge variant="secondary">Inativo</Badge>}
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-1.5">
           <Label htmlFor={`px-${p}`}>Código</Label>
-          <Input id={`px-${p}`} value={valor} placeholder={info.exemplo} onChange={(e) => setValor(e.target.value)} />
+          <Input id={`px-${p}`} value={valor} placeholder={info.exemplo} disabled={indisponivel} onChange={(e) => setValor(e.target.value)} />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => salvarM.mutate()} disabled={!valor.trim() || salvarM.isPending}>
+          <Button onClick={() => salvarM.mutate()} disabled={indisponivel || !valor.trim() || salvarM.isPending}>
             {salvarM.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Salvar e ativar
           </Button>
           {conn.enabled && (
@@ -99,7 +116,10 @@ export function MarketingPage() {
           {conns.map((c) => <CartaoPixel key={c.id} conn={c} />)}
         </div>
       )}
-      <p className="mt-6 text-xs text-muted-foreground">Os pixels só disparam depois que o visitante aceita os cookies de marketing ou análise no site.</p>
+      <div className="mt-6 space-y-1 text-xs text-muted-foreground">
+        <p>Com um código ativo, o site registra: páginas visitadas, fichas de imóveis vistas, formulários enviados e cliques em WhatsApp, telefone e e-mail.</p>
+        <p>Nenhum nome, telefone ou e-mail do visitante é enviado. O registro só acontece depois que o visitante aceita os cookies de análise ou marketing.</p>
+      </div>
     </PainelLayout>
   );
 }

@@ -5,6 +5,7 @@ import { MapPin, BedDouble, Maximize2, Car, Building2, Calendar, Layers, ArrowUp
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { obterLancamentoPublico } from "@/lib/api/lancamentos.functions";
+import { trackContactLink, trackPublicEvent } from "@/lib/tracking/public-events";
 
 export const Route = createFileRoute("/lancamentos/$slug")({
   loader: async ({ params, context }) => {
@@ -132,7 +133,7 @@ function Page() {
               Solicitar atendimento
             </Link>
             {whatsappLink && (
-              <a href={whatsappLink} target="_blank" rel="noreferrer" className="bg-linen/10 hover:bg-linen/20 backdrop-blur text-linen px-7 py-4 rounded font-medium text-sm uppercase tracking-[0.18em] border border-linen/30 inline-flex items-center gap-2">
+              <a href={whatsappLink} target="_blank" rel="noreferrer" onClick={() => trackContactLink(whatsappLink, "lancamento")} className="bg-linen/10 hover:bg-linen/20 backdrop-blur text-linen px-7 py-4 rounded font-medium text-sm uppercase tracking-[0.18em] border border-linen/30 inline-flex items-center gap-2">
                 <MessageCircle className="size-4" /> WhatsApp
               </a>
             )}
@@ -309,12 +310,12 @@ function Page() {
             )}
             <LeadFormLancamento launchProjectId={d.id} nome={d.nome} />
             {whatsappLink && (
-              <a href={whatsappLink} target="_blank" rel="noreferrer" className="block w-full text-center bg-linen/10 hover:bg-linen/20 px-4 py-3 rounded font-medium text-sm uppercase tracking-[0.18em] border border-linen/30 inline-flex items-center justify-center gap-2">
+              <a href={whatsappLink} target="_blank" rel="noreferrer" onClick={() => trackContactLink(whatsappLink, "lancamento")} className="block w-full text-center bg-linen/10 hover:bg-linen/20 px-4 py-3 rounded font-medium text-sm uppercase tracking-[0.18em] border border-linen/30 inline-flex items-center justify-center gap-2">
                 <MessageCircle className="size-4" /> WhatsApp
               </a>
             )}
             {d.corretor?.telefone && (
-              <a href={`tel:${d.corretor.telefone.replace(/\D/g, "")}`} className="block w-full text-center px-4 py-3 text-sm text-linen/80 hover:text-linen inline-flex items-center justify-center gap-2">
+              <a href={`tel:${d.corretor.telefone.replace(/\D/g, "")}`} onClick={(e) => trackContactLink(e.currentTarget.href, "lancamento")} className="block w-full text-center px-4 py-3 text-sm text-linen/80 hover:text-linen inline-flex items-center justify-center gap-2">
                 <Phone className="size-4" /> {d.corretor.telefone}
               </a>
             )}
@@ -364,6 +365,7 @@ function LeadFormLancamento({ launchProjectId, nome }: { launchProjectId: string
     },
     onSuccess: () => {
       setEnviado(true);
+      void trackPublicEvent("submit_public_form", { formKey: "lancamento", formType: "lead" });
       try { metaTrack("Lead", { content_name: nome, source: "lancamento" }, metaEventId()); } catch { /* noop */ }
     },
   });

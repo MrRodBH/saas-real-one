@@ -11,6 +11,7 @@ import { Footer } from "@/components/site/Footer";
 import { obterImovel, enviarLead } from "@/lib/api/catalogo.functions";
 import { imovelImage, formatPreco } from "@/lib/property-images";
 import { PropertyMedia } from "@/components/site/PropertyMedia";
+import { priceBand, trackContactLink, trackPublicEvent } from "@/lib/tracking/public-events";
 import { metaTrack, metaEventId, metaBrowserIds } from "@/lib/meta-pixel";
 import { enviarEventoMetaCAPI } from "@/lib/api/meta.functions";
 import { maskPhoneBR, isValidPhoneBR, digitsOnly } from "@/lib/phone-br";
@@ -108,6 +109,12 @@ function Page() {
     if (!imovel) return;
     const bairroNome = (imovel.bairro as { nome?: string } | null)?.nome;
     const cidadeNome = typeof imovel.public_city === "string" ? imovel.public_city : undefined;
+    void trackPublicEvent("view_property", {
+      propertyReference: String(imovel.codigo || slug),
+      propertyType: typeof imovel.tipo === "string" ? imovel.tipo : undefined,
+      city: cidadeNome,
+      priceBand: imovel.preco_sob_consulta ? undefined : priceBand(imovel.preco),
+    });
     const event_id = metaEventId();
     const custom = {
       content_type: "product",
@@ -544,6 +551,7 @@ function CorretorCard({
             href={`https://wa.me/${corretor.whatsapp.replace(/\D/g, "")}?text=${whatsappMsg}`}
             target="_blank"
             rel="noreferrer"
+            onClick={(e) => trackContactLink(e.currentTarget.href, "ficha-imovel")}
             className="inline-flex items-center justify-center gap-2 bg-petroleum hover:bg-gold text-linen text-xs uppercase tracking-[0.18em] font-semibold py-3 px-4 rounded transition-colors"
           >
             <MessageCircle className="size-4" strokeWidth={1.5} />
@@ -553,6 +561,7 @@ function CorretorCard({
         {corretor.telefone && (
           <a
             href={`tel:${corretor.telefone.replace(/\D/g, "")}`}
+            onClick={(e) => trackContactLink(e.currentTarget.href, "ficha-imovel")}
             className="inline-flex items-center justify-center gap-2 border border-foreground/15 hover:border-gold hover:text-gold text-xs uppercase tracking-[0.18em] font-semibold py-3 px-4 rounded transition-colors"
           >
             <Phone className="size-4" strokeWidth={1.5} />
@@ -562,6 +571,7 @@ function CorretorCard({
         {corretor.email && (
           <a
             href={`mailto:${corretor.email}`}
+            onClick={(e) => trackContactLink(e.currentTarget.href, "ficha-imovel")}
             className="inline-flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-gold py-1"
           >
             <Mail className="size-3.5" strokeWidth={1.5} />
@@ -607,6 +617,7 @@ function FormContato({
     },
     onSuccess: () => {
       setOk(true);
+      void trackPublicEvent("submit_public_form", { formKey: "ficha-imovel", formType: "lead" });
       const event_id = metaEventId();
       const custom = {
         content_name: imovelTitulo,

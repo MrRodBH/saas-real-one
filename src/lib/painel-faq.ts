@@ -67,7 +67,9 @@ export const FAQ_PAINEL: readonly TopicoFaq[] = [
 
   // Marketing
   { id: "pixels", categoria: "Marketing", pergunta: "Como instalo o Meta Pixel, o Google Tag Manager ou o Google Analytics?", palavras: "pixel meta facebook gtm ga4 analytics rastreamento tag codigo",
-    resposta: "Em Marketing › Pixels e métricas, informe o código de cada ferramenta (Meta Pixel, Google Tag Manager e Google Analytics 4) e salve. Ele passa a valer em todas as páginas públicas do site e pode ser desativado quando quiser." },
+    resposta: "Em Marketing › Pixels e métricas, informe o código do Meta Pixel ou do Google Analytics 4 (ID de medição, começando com G-) e clique em “Salvar e ativar”. Ele passa a valer em todas as páginas públicas do site e pode ser desativado quando quiser. O Google Tag Manager ainda não está disponível." },
+  { id: "metricas-site", categoria: "Marketing", pergunta: "O que o site registra no Google Analytics e no Meta Pixel?", palavras: "metricas eventos conversao visitas ficha imovel formulario whatsapp telefone email cookies ga4 analytics",
+    resposta: "Com um código ativo, o site registra as páginas visitadas, as fichas de imóveis vistas, os formulários enviados e os cliques em WhatsApp, telefone e e-mail. Nenhum nome, telefone ou e-mail do visitante é enviado, e o registro só acontece depois que o visitante aceita os cookies de análise ou marketing no aviso do site. Os números aparecem no painel da própria ferramenta (Google Analytics ou Meta)." },
   { id: "campanhas", categoria: "Marketing", pergunta: "O que faço em Campanhas?", palavras: "campanha anuncio criativo arte copy texto ia inteligencia artificial",
     resposta: "Em Marketing › Campanhas você escolhe um imóvel e prepara a campanha: finalidade, destino e formato, as artes e o texto do anúncio, com sugestão de texto gerada por inteligência artificial para você revisar. A publicação do anúncio é feita por você na plataforma de anúncios." },
   { id: "landing", categoria: "Marketing", pergunta: "O que é uma landing page e como crio uma?", palavras: "landing page pagina captura lead anuncio slug",

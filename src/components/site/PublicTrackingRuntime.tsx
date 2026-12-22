@@ -11,6 +11,7 @@ import {
   dispatchCataloguedTrackingEvent,
   removeAllTrackingProviderRuntimes,
 } from "@/lib/tracking/public-tracking-runtime";
+import { registerPublicTracking } from "@/lib/tracking/public-events";
 import { Button } from "@/components/ui/button";
 
 function currentPagePayload(pathname?: string) {
@@ -76,6 +77,11 @@ export function PublicTrackingRuntime({ snapshot }: { snapshot: PublicTrackingSn
       });
     });
   }, [consent, router, snapshot]);
+
+  useEffect(() => {
+    registerPublicTracking({ snapshot, consent });
+    return () => registerPublicTracking(null);
+  }, [consent, snapshot]);
 
   function applyChoice(nextAnalytics: boolean, nextMarketing: boolean) {
     const choice = saveTrackingConsent({

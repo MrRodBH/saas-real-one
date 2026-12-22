@@ -9,6 +9,7 @@ import { enviarEventoMetaCAPI } from "@/lib/api/meta.functions";
 import { enviarLead } from "@/lib/api/catalogo.functions";
 import { obterSiteSettings, type SiteSettings } from "@/lib/api/site.functions";
 import { attributionPayload } from "@/lib/attribution";
+import { trackPublicEvent } from "@/lib/tracking/public-events";
 import { maskPhoneBR, isValidPhoneBR, digitsOnly } from "@/lib/phone-br";
 
 type AdvertiseLeadPayload = ReturnType<typeof attributionPayload> & {
@@ -53,6 +54,7 @@ function Page() {
       enviarLead({ data: payload }),
     onSuccess: () => {
       toast.success("Informações recebidas! Um consultor entrará em contato em breve.");
+      void trackPublicEvent("submit_public_form", { formKey: "anuncie", formType: "lead" });
       (document.getElementById("anuncie-form") as HTMLFormElement | null)?.reset();
       setTelefone("");
       setConsent(false);
