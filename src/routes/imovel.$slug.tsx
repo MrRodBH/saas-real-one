@@ -10,7 +10,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { obterImovel, enviarLead } from "@/lib/api/catalogo.functions";
 import { imovelImage, formatPreco } from "@/lib/property-images";
-import { toEmbedUrl } from "@/lib/embed-url";
+import { PropertyMedia } from "@/components/site/PropertyMedia";
 import { metaTrack, metaEventId, metaBrowserIds } from "@/lib/meta-pixel";
 import { enviarEventoMetaCAPI } from "@/lib/api/meta.functions";
 import { maskPhoneBR, isValidPhoneBR, digitsOnly } from "@/lib/phone-br";
@@ -61,6 +61,7 @@ export const Route = createFileRoute("/imovel/$slug")({
         { property: "og:title", content: titulo },
         { property: "og:description", content: desc.slice(0, 160) },
         { property: "og:type", content: "product" },
+        { name: "twitter:card", content: "summary_large_image" },
         { property: "og:url", content: `/imovel/${params.slug}` },
         ...(ogImage ? [{ property: "og:image", content: ogImage }, { name: "twitter:image", content: ogImage }] : []),
       ],
@@ -274,7 +275,6 @@ function Page() {
 
             <MediaEmbed
               tourUrl={(imovel as { tour_url?: string | null }).tour_url ?? null}
-              videoUrl={(imovel as { video_url?: string | null }).video_url ?? null}
             />
 
 
@@ -452,44 +452,22 @@ function Galeria({ imagens, titulo }: { imagens: { url: string; thumb: string }[
 }
 
 function VideoTop({ videoUrl }: { videoUrl: string | null }) {
-  const video = toEmbedUrl(videoUrl);
-  if (!video) return null;
+  if (!videoUrl) return null;
   return (
     <section className="max-w-7xl mx-auto px-6 mb-6">
-      <div className="relative w-full overflow-hidden rounded-md bg-black" style={{ aspectRatio: "16 / 10" }}>
-        <iframe
-          title="Vídeo do imóvel"
-          src={video}
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-          allowFullScreen
-          className="absolute inset-0 w-full h-full"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </div>
+      <PropertyMedia url={videoUrl} kind="video" />
     </section>
   );
 }
 
-function MediaEmbed({ tourUrl }: { tourUrl: string | null; videoUrl?: string | null }) {
-  const tour = toEmbedUrl(tourUrl);
-  if (!tour) return null;
+function MediaEmbed({ tourUrl }: { tourUrl: string | null }) {
+  if (!tourUrl) return null;
   return (
     <section className="mt-12 space-y-10">
       <div>
         <span className="eyebrow">Visita imersiva</span>
         <h2 className="font-display text-3xl mt-3 mb-5">Tour virtual 360°</h2>
-        <div className="aspect-[16/9] rounded overflow-hidden border border-foreground/10 bg-muted">
-          <iframe
-            title="Tour virtual 360°"
-            src={tour}
-            loading="lazy"
-            allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
-            allowFullScreen
-            className="w-full h-full"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        <PropertyMedia url={tourUrl} kind="tour" />
       </div>
     </section>
   );

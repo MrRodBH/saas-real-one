@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { propertyMediaUrl, propertyMediaError } from "../../src/lib/property-media";
+import { websiteFramePolicy } from "../../src/lib/website-preview-policy";
 
 test("vídeo aceita YouTube compartilhado, Shorts e Vimeo", () => {
   expect(propertyMediaUrl("https://youtu.be/abc_123", "video")).toBe("https://www.youtube.com/embed/abc_123");
@@ -29,4 +30,21 @@ test("recusa links inseguros, incompletos e múltiplos em vez de ignorar os dema
   }
   expect(propertyMediaUrl("https://my.matterport.com/show/", "tour")).toBeNull();
   expect(propertyMediaUrl("https://kuula.co/share/", "tour")).toBeNull();
+});
+
+test("só o quadro isolado libera o provedor validado; telas existentes continuam protegidas", () => {
+  const params = new URLSearchParams({ tipo: "video", url: "https://youtu.be/abc123" });
+  expect(websiteFramePolicy(`https://example.com/midia-imovel?${params}`)).toEqual({ source: "frame-src https://www.youtube.com", ancestors: "frame-ancestors 'self'" });
+  for (const [tipo, url, origin] of [
+    ["video", "https://vimeo.com/123456789", "https://player.vimeo.com"],
+    ["tour", "https://my.matterport.com/show/?m=abc123", "https://my.matterport.com"],
+    ["tour", "https://kuula.co/share/abc123", "https://kuula.co"],
+  ]) {
+    const search = new URLSearchParams({ tipo: tipo!, url: url! });
+    expect(websiteFramePolicy(`https://example.com/midia-imovel?${search}`).source).toBe(`frame-src ${origin}`);
+  }
+  expect(websiteFramePolicy("https://example.com/midia-imovel?tipo=video&url=https://evil.test").source).toBe("frame-src 'self'");
+  for (const path of ["/", "/imovel/teste", "/plataforma", "/demonstracao", "/auth", "/empresa/admin"]) {
+    expect(websiteFramePolicy(`https://example.com${path}`).source).toBe("frame-src 'self'");
+  }
 });
