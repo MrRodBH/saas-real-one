@@ -86,7 +86,19 @@ export const isSiteTemplateId = (value: unknown): value is SiteTemplateId =>
 export const isSitePaletteId = (value: unknown): value is SitePaletteId =>
   typeof value === "string" && (SITE_PALETTE_IDS as readonly string[]).includes(value);
 
+/** Modelos anteriores ao catálogo atual, ainda presentes em configurações salvas antes da troca. */
+const LEGACY_SITE_TEMPLATE_IDS: Readonly<Record<string, SiteTemplateId>> = {
+  prime_classic: "minimalista",
+  prime_minimal: "minimalista",
+  prime_editorial: "editorial",
+};
+/** Converte o nome de um modelo antigo no modelo atual equivalente; os demais valores passam inalterados. */
+export function migrateLegacyTemplateId(value: unknown): unknown {
+  return typeof value === "string" && Object.hasOwn(LEGACY_SITE_TEMPLATE_IDS, value) ? LEGACY_SITE_TEMPLATE_IDS[value] : value;
+}
+
 export function resolveTemplate(value: unknown): SiteTemplateDefinition {
+  value = migrateLegacyTemplateId(value);
   return SITE_TEMPLATES[isSiteTemplateId(value) ? value : "minimalista"];
 }
 

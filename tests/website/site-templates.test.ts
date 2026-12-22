@@ -105,3 +105,11 @@ test("e-mail de contato preenchido só deixa publicar depois de confirmado", () 
   expect(publishBlockers(base, { emailConfirmed: true })).toEqual([]);
   expect(publishBlockers({ ...base, primary_email: "" }, { emailConfirmed: false })).toEqual([]);
 });
+
+test("configuração salva com modelo antigo continua carregando no modelo atual equivalente", () => {
+  expect(normalizeConfigurationSnapshot({ website_theme: "prime_classic" }).website_theme).toBe("minimalista");
+  expect(normalizeConfigurationSnapshot({ website_theme: "prime_minimal" }).website_theme).toBe("minimalista");
+  expect(normalizeConfigurationSnapshot({ website_theme: "prime_editorial" }).website_theme).toBe("editorial");
+  expect(normalizeConfigurationSnapshot({ website_theme: "urbano" }).website_theme).toBe("urbano");
+  expect(validateConfigurationSnapshot({ website_theme: "modelo_inexistente" }).valid).toBe(false);
+});

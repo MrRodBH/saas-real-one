@@ -1,4 +1,4 @@
-import { SITE_PALETTE_IDS, SITE_TEMPLATE_IDS } from "@/lib/site-templates/catalog";
+import { SITE_PALETTE_IDS, SITE_TEMPLATE_IDS, migrateLegacyTemplateId } from "@/lib/site-templates/catalog";
 
 export const CONFIGURATION_DOMAINS = [
   "identity",
@@ -416,7 +416,8 @@ export function normalizeConfigurationSnapshot(input: unknown): ConfigurationSna
   for (const [key, value] of Object.entries(input)) {
     if (SECRET_KEY_RE.test(key)) throw new Error(`configuration_secret_key_prohibited:${key}`);
     const definition = getConfigurationDefinition(key);
-    normalized[key as ConfigurationKey] = validateDefinitionValue(definition, value);
+    // Configurações salvas antes do catálogo atual guardam o nome do modelo antigo; sem a conversão a leitura falharia.
+    normalized[key as ConfigurationKey] = validateDefinitionValue(definition, key === "website_theme" ? migrateLegacyTemplateId(value) : value);
   }
   return normalized;
 }
