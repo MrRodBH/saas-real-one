@@ -35,7 +35,9 @@ export const FAQ_PAINEL: readonly TopicoFaq[] = [
   { id: "imovel-fotos", categoria: "Imóveis", pergunta: "Quantas fotos e imóveis posso cadastrar?", palavras: "limite fotos imoveis plano quantidade usuarios",
     resposta: "Os limites dependem do plano contratado: quantidade de usuários, de imóveis e de fotos por imóvel. Ao atingir um limite, o sistema avisa na hora do cadastro. Os limites de cada plano estão na página de planos." },
   { id: "imovel-video", categoria: "Imóveis", pergunta: "Posso colocar vídeo no imóvel?", palavras: "video youtube vimeo link",
-    resposta: "Sim, por endereço: informe no cadastro do imóvel o link do vídeo publicado no YouTube ou no Vimeo. O arquivo de vídeo não é enviado para a plataforma." },
+    resposta: "Sim. Em Imóveis, abra Novo imóvel ou Editar e cole um único link HTTPS no campo Vídeo (YouTube ou Vimeo). O vídeo precisa estar publicado no provedor; o arquivo não é enviado para a plataforma. Para remover, apague o link e salve o imóvel." },
+  { id: "imovel-tour", categoria: "Imóveis", pergunta: "Como cadastro um tour virtual 360°?", palavras: "tour virtual 360 matterport kuula visita imersiva",
+    resposta: "Em Imóveis, abra Novo imóvel ou Editar e cole no campo Tour virtual 360° (Matterport ou Kuula) o link HTTPS de compartilhamento do tour já criado. Salve o imóvel. Vídeo e tour são campos separados e opcionais; para remover o tour, apague o link e salve. A plataforma não produz o tour." },
   { id: "imovel-destaque", categoria: "Imóveis", pergunta: "Como escolho os imóveis em destaque na página inicial?", palavras: "destaque home pagina inicial seis",
     resposta: "No cadastro do imóvel, marque-o como destaque. A página inicial comporta até 6 imóveis em destaque; ao tentar marcar o sétimo, o sistema pede que você remova um antes." },
 

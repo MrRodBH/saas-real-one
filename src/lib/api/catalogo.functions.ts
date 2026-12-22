@@ -5,7 +5,7 @@ import { writePublicLead } from "@/lib/public-writers/public-lead-writer.server"
 import { requirePublicTenantFromRequest } from "@/lib/tenant.server";
 import { assertTenantScopedRows, withoutTenantId } from "@/lib/public-tenant-read-guards";
 import { normalizePublicMediaUrl } from "@/lib/public-content-security";
-import { toEmbedUrl } from "@/lib/embed-url";
+import { propertyMediaUrl } from "@/lib/property-media";
 import { projectPublicPropertyAddress } from "@/lib/public-property-address-projection.server";
 
 type TenantRow = { tenant_id: string } & Record<string, any>;
@@ -265,8 +265,8 @@ export const obterImovel = createServerFn({ method: "GET" })
     dto.imagem_capa = await publicMediaUrl(supabaseAdmin, "imoveis", dto.imagem_capa, {
       width: 1280, height: 800, quality: 70, resize: "contain",
     });
-    dto.video_url = toEmbedUrl(typeof dto.video_url === "string" ? dto.video_url : null);
-    dto.tour_url = toEmbedUrl(typeof dto.tour_url === "string" ? dto.tour_url : null);
+    dto.video_url = propertyMediaUrl(typeof dto.video_url === "string" ? dto.video_url : null, "video");
+    dto.tour_url = propertyMediaUrl(typeof dto.tour_url === "string" ? dto.tour_url : null, "tour");
     return projectPublicPropertyAddress(dto);
   });
 

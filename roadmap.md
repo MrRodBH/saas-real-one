@@ -6,8 +6,10 @@
 - [x] Etapa 3a: Kanban existente conferido; perda/descarte por arraste abre a ficha para confirmar; testes de regras, CRM e navegação estática aprovados.
 - [x] Etapa 3a (owner): criou lead de teste e conferiu o descarte; apontou rolagem e indicação incorreta no cartão.
 - [x] Etapa 3a: ajustar rolagem nas bordas durante o arraste e indicação do andamento/motivo salvo.
-- [ ] Etapa 3a (owner): publicar os dois ajustes e repetir o arraste no CRM com a conta da imobiliária; não alterar leads reais em testes automáticos.
-- [ ] Etapa 3b: tour virtual e vídeo nas fichas, após concluir o Kanban.
+- [x] Etapa 3a (owner): Kanban conferido; autorizado seguir para tour virtual e vídeo.
+- [x] Etapa 3b: campo de tour no cadastro, vídeo único sem descarte silencioso, validação dos quatro provedores e projeção pública seguras.
+- [ ] Etapa 3b: aguarda escolha do owner entre exibir os provedores dentro da ficha (exceção à proteção atual) ou somente abrir links externos.
+- [ ] Etapa 3b (owner): publicar e conferir salvar/reabrir vídeo e tour num imóvel, após concluir a escolha de exibição.
 - [ ] Etapa 3c: métricas e rastreamento; identificar o que já existe e os identificadores necessários do owner.
 - [ ] Etapa 3d: domínio próprio; verificar o estado real antes de executar, preservando conexão pelo suporte e regras do plano.
 

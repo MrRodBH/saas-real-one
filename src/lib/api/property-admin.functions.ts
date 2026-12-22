@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { propertyMediaError } from "@/lib/property-media";
 import { requireTenant } from "@/integrations/supabase/tenant-middleware";
 import { requireTenantScopedAuthority } from "@/lib/api/tenant-scoped-authority";
 import {
@@ -75,8 +76,8 @@ const imovelSchema = z.object({
   imagem_capa: z.string().nullable().optional(),
   latitude: z.number().nullable().optional(),
   longitude: z.number().nullable().optional(),
-  video_url: z.string().url().nullable().optional().or(z.literal("")),
-  tour_url: z.string().url().nullable().optional().or(z.literal("")),
+  video_url: z.string().max(2000).nullable().optional().refine((value) => !propertyMediaError(value, "video"), "Informe um único link HTTPS de vídeo do YouTube ou Vimeo."),
+  tour_url: z.string().max(2000).nullable().optional().refine((value) => !propertyMediaError(value, "tour"), "Informe um link HTTPS de tour do Matterport ou Kuula."),
   mostrar_rua: z.boolean().default(false),
   mostrar_endereco_completo: z.boolean().default(false),
 }).strict();
