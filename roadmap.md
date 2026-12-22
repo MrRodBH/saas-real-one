@@ -1,5 +1,14 @@
 # Roadmap — nova metodologia de sites e estado zero
 
+## Execução isolada aprovada — 2026-12-22
+- [x] Etapa 1: compatibilidade de modelos antigos e correção do aviso de domínios (commit 0bc0dbbf).
+- [x] Etapa 2: e-mail confirmado pelo owner, com print “E-mail confirmado”.
+- [x] Etapa 3a: Kanban existente conferido; perda/descarte por arraste abre a ficha para confirmar; testes de regras, CRM e navegação estática aprovados.
+- [ ] Etapa 3a (owner): publicar e conferir no CRM com a conta da imobiliária; não criar nem alterar leads reais em testes automáticos.
+- [ ] Etapa 3b: tour virtual e vídeo nas fichas, após concluir o Kanban.
+- [ ] Etapa 3c: métricas e rastreamento; identificar o que já existe e os identificadores necessários do owner.
+- [ ] Etapa 3d: domínio próprio; verificar o estado real antes de executar, preservando conexão pelo suporte e regras do plano.
+
 ## Fase 1 — Reset total (estado zero)
 - [x] Owner removeu na Cloudflare os registros A (raiz e www) e a Page Rule de rmprimeimoveis.com.br
 - [x] Inventário do que existe: 77 empresas (RM Prime + 76 de teste interno), 4 domínios, 59 arquivos, 5 contas de acesso, ~47 mil registros de log

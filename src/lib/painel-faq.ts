@@ -41,7 +41,7 @@ export const FAQ_PAINEL: readonly TopicoFaq[] = [
 
   // CRM
   { id: "crm-funil", categoria: "CRM", pergunta: "Como funciona o funil do CRM?", palavras: "crm funil kanban etapas leads clientes arrastar",
-    resposta: "O CRM organiza os leads em etapas: Novo, Conversando, Visita, Proposta, Negócio Fechado, Perdido e Descartado. Cada lead é um cartão que você move de etapa conforme o atendimento avança. Ao abrir o cartão, você vê os dados, o histórico e a próxima ação." },
+    resposta: "O CRM organiza os leads em etapas: Novo, Conversando, Visita, Proposta, Negócio Fechado, Perdido e Descartado. Arraste o cartão para outra coluna ou abra a ficha e use Etapa do funil e Salvar etapa. Ao arrastar para Perdido ou Descartado, a ficha abre para você confirmar a mudança e informar o motivo; no descarte, o motivo é obrigatório. As regras de atendimento e próxima ação continuam sendo verificadas antes de salvar. Ao abrir o cartão, você vê os dados, o histórico e a próxima ação." },
   { id: "crm-novo", categoria: "CRM", pergunta: "De onde vêm os leads e como cadastro um manualmente?", palavras: "lead novo manual origem site formulario landing page",
     resposta: "Os leads chegam automaticamente pelos formulários do site e das landing pages, e você também pode cadastrar um manualmente em “Novo lead”, informando nome, telefone/WhatsApp, origem e, se quiser, e-mail, observações e o corretor responsável. É preciso confirmar que o contato autorizou ser contatado pela imobiliária." },
   { id: "crm-atividade", categoria: "CRM", pergunta: "Como registro um atendimento ou uma visita?", palavras: "atendimento ligacao whatsapp email visita reuniao historico registrar interacao",

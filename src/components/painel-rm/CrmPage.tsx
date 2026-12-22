@@ -49,6 +49,7 @@ import {
   reatribuirLead,
 } from "@/lib/api/rm-crm.functions";
 import { formatarDataHora } from "@/lib/rm-crm/format";
+import { destinoDoArraste } from "@/lib/rm-crm/kanban";
 import {
   ETAPAS_CRM,
   ETAPAS_SEM_PROXIMA_ACAO,
@@ -156,6 +157,7 @@ export function CrmPage() {
   const [motivoFiltro, setMotivoFiltro] = useState<string>("");
   const [semAtendimentoFiltro, setSemAtendimentoFiltro] = useState(false);
   const [leadSelecionado, setLeadSelecionado] = useState<string | null>(null);
+  const [etapaInicial, setEtapaInicial] = useState<EtapaCrm | undefined>();
   const [arrastando, setArrastando] = useState<string | null>(null);
   const [colunaAlvo, setColunaAlvo] = useState<EtapaCrm | null>(null);
   const [novoLeadAberto, setNovoLeadAberto] = useState(false);
@@ -266,7 +268,7 @@ export function CrmPage() {
   const moverEtapa = useMutation({
     mutationFn: atualizarEtapaLead,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["crm", "leads"] });
+      await queryClient.invalidateQueries({ queryKey: ["crm"] });
       toast.success("Etapa atualizada.");
     },
     onError: (erro) => toast.error(erro instanceof Error ? erro.message : "Não foi possível mover o lead."),
@@ -275,9 +277,16 @@ export function CrmPage() {
   function soltarEm(etapa: EtapaCrm) {
     const id = arrastando;
     setArrastando(null);
-    if (!id) return;
+    if (!id || moverEtapa.isPending) return;
     const alvo = (leads ?? []).find((l) => l.id === id);
-    if (!alvo || alvo.etapa_crm === etapa) return;
+    if (!alvo) return;
+    const destino = destinoDoArraste(alvo.etapa_crm, etapa);
+    if (destino === "nenhum") return;
+    if (destino === "ficha") {
+      setEtapaInicial(etapa);
+      setLeadSelecionado(id);
+      return;
+    }
     moverEtapa.mutate({ data: { lead_id: id, etapa } });
   }
 
@@ -416,6 +425,7 @@ export function CrmPage() {
 
       <p className="mt-6 text-xs text-muted-foreground">
         Arraste um lead e solte em outra coluna para mudar a etapa, ou clique para abrir o histórico.
+        Para Perdido ou Descartado, confirme a mudança na ficha do lead.
       </p>
 
       <div className="crm-kanban mt-3 grid min-h-72 auto-cols-[minmax(260px,300px)] grid-flow-col gap-4 overflow-x-auto pb-4">
@@ -452,11 +462,11 @@ export function CrmPage() {
                           key={item.id}
                           role="button"
                           tabIndex={0}
-                          draggable
+                          draggable={!moverEtapa.isPending}
                           onDragStart={() => setArrastando(item.id)}
                           onDragEnd={() => { setArrastando(null); setColunaAlvo(null); }}
-                          onClick={() => setLeadSelecionado(item.id)}
-                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setLeadSelecionado(item.id); } }}
+                          onClick={() => { setEtapaInicial(undefined); setLeadSelecionado(item.id); }}
+                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setEtapaInicial(undefined); setLeadSelecionado(item.id); } }}
                             data-etapa={item.etapa_crm}
                             className={`crm-card flex h-48 w-full cursor-grab flex-col rounded-lg border p-3 text-left shadow-[var(--shadow-cartao)] transition-[border-color,background-color,opacity] hover:ring-2 hover:ring-ring/35 active:cursor-grabbing ${arrastando === item.id ? "opacity-50" : ""}`}
                         >
@@ -498,10 +508,12 @@ export function CrmPage() {
 
       {lead ? (
         <PainelLead
+          key={`${lead.id}:${etapaInicial ?? "atual"}`}
           lead={lead}
+          etapaInicial={etapaInicial}
           motivos={motivos ?? []}
           ehAdminOuGestor={ehAdminOuGestor}
-          onFechar={() => setLeadSelecionado(null)}
+          onFechar={() => { setLeadSelecionado(null); setEtapaInicial(undefined); }}
         />
       ) : null}
 
@@ -575,17 +587,19 @@ export function CrmPage() {
 
 function PainelLead({
   lead,
+  etapaInicial,
   motivos,
   ehAdminOuGestor,
   onFechar,
 }: {
   lead: LeadCrm;
+  etapaInicial: EtapaCrm | undefined;
   motivos: string[];
   ehAdminOuGestor: boolean;
   onFechar: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [etapaSelecionada, setEtapaSelecionada] = useState<EtapaCrm>(lead.etapa_crm);
+  const [etapaSelecionada, setEtapaSelecionada] = useState<EtapaCrm>(etapaInicial ?? lead.etapa_crm);
   const [motivo, setMotivo] = useState(lead.motivo_descarte ?? "");
   const [motivoSelecionado, setMotivoSelecionado] = useState("");
   const [motivoOutros, setMotivoOutros] = useState("");
