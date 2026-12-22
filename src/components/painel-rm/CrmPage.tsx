@@ -1,9 +1,11 @@
 // Tela de CRM aprovada da RM Prime (cópia de src/components/painel/CrmPage.tsx), alimentada por funções tenant-scoped.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ptBR } from "date-fns/locale";
 import {
   Building2,
+  ChevronLeft,
+  ChevronRight,
   Check,
   FileText,
   Loader2,
@@ -49,7 +51,7 @@ import {
   reatribuirLead,
 } from "@/lib/api/rm-crm.functions";
 import { formatarDataHora } from "@/lib/rm-crm/format";
-import { destinoDoArraste } from "@/lib/rm-crm/kanban";
+import { destinoDoArraste, destaqueCard, velocidadeDoArraste } from "@/lib/rm-crm/kanban";
 import {
   ETAPAS_CRM,
   ETAPAS_SEM_PROXIMA_ACAO,
@@ -68,20 +70,6 @@ const inputClasse =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring";
 
 type TipoAtividadeManual = "ligacao" | "whatsapp" | "email" | "visita" | "reuniao" | "outros";
-
-/** Sinalização complementar do card; a cor principal é sempre definida pela etapa atual. */
-function destaqueCard(item: LeadCrm, ehAdminOuGestor: boolean): { texto: string; rotulo: string } {
-  if (item.sem_atendimento) {
-    return { texto: "text-destructive", rotulo: "Sem atendimento" };
-  }
-  if (!ehAdminOuGestor && item.novo_para_mim) {
-    return { texto: "text-primary", rotulo: "Novo para você" };
-  }
-  if (item.etapa_crm === "Proposta") {
-    return { texto: "text-crm-proposta", rotulo: "Em proposta" };
-  }
-  return { texto: "", rotulo: "" };
-}
 
 /** Linha do card com a próxima ação agendada; pendências vencidas ficam em vermelho e negrito. */
 function textoProximaAcao(item: LeadCrm): { texto: string; classe: string } {
@@ -159,8 +147,24 @@ export function CrmPage() {
   const [leadSelecionado, setLeadSelecionado] = useState<string | null>(null);
   const [etapaInicial, setEtapaInicial] = useState<EtapaCrm | undefined>();
   const [arrastando, setArrastando] = useState<string | null>(null);
+  const kanbanRef = useRef<HTMLDivElement>(null);
+  const velocidadeRef = useRef(0);
   const [colunaAlvo, setColunaAlvo] = useState<EtapaCrm | null>(null);
   const [novoLeadAberto, setNovoLeadAberto] = useState(false);
+
+  useEffect(() => {
+    if (!arrastando) return;
+    let frame = 0;
+    let anterior = 0;
+    const mover = (agora: number) => {
+      const segundos = anterior ? Math.min((agora - anterior) / 1000, 0.05) : 0;
+      anterior = agora;
+      if (kanbanRef.current) kanbanRef.current.scrollLeft += velocidadeRef.current * segundos;
+      frame = requestAnimationFrame(mover);
+    };
+    frame = requestAnimationFrame(mover);
+    return () => { cancelAnimationFrame(frame); velocidadeRef.current = 0; };
+  }, [arrastando]);
 
   // Permite abrir direto um lead vindo da agenda do dashboard (/painel/crm?lead=...).
   useEffect(() => {
@@ -426,9 +430,23 @@ export function CrmPage() {
       <p className="mt-6 text-xs text-muted-foreground">
         Arraste um lead e solte em outra coluna para mudar a etapa, ou clique para abrir o histórico.
         Para Perdido ou Descartado, confirme a mudança na ficha do lead.
+        Durante o arraste, aproxime o cartão das bordas laterais para ver as outras etapas.
       </p>
 
-      <div className="crm-kanban mt-3 grid min-h-72 auto-cols-[minmax(260px,300px)] grid-flow-col gap-4 overflow-x-auto pb-4">
+      <div className="mt-3 flex justify-end gap-2" aria-label="Navegação do Kanban">
+        <Button variant="outline" size="sm" aria-label="Ver etapas anteriores" onClick={() => kanbanRef.current?.scrollBy({ left: -316, behavior: "auto" })}><ChevronLeft className="h-4 w-4" />Anteriores</Button>
+        <Button variant="outline" size="sm" aria-label="Ver próximas etapas" onClick={() => kanbanRef.current?.scrollBy({ left: 316, behavior: "auto" })}>Próximas<ChevronRight className="h-4 w-4" /></Button>
+      </div>
+      <div ref={kanbanRef} role="region" aria-label="Funil de leads" tabIndex={0}
+        onDragOver={(e) => {
+          if (!arrastando) return;
+          e.preventDefault();
+          const bounds = e.currentTarget.getBoundingClientRect();
+          velocidadeRef.current = velocidadeDoArraste(e.clientX, Math.max(0, bounds.left), Math.min(window.innerWidth, bounds.right));
+        }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) velocidadeRef.current = 0; }}
+        onDrop={() => { velocidadeRef.current = 0; }}
+        className="crm-kanban mt-3 grid min-h-72 auto-cols-[minmax(260px,300px)] grid-flow-col gap-4 overflow-x-auto pb-4">
         {isLoading
           ? ETAPAS_CRM.map((etapa) => (
               <section key={etapa} className="rounded-lg border border-border bg-muted/30 p-3">
@@ -463,7 +481,7 @@ export function CrmPage() {
                           role="button"
                           tabIndex={0}
                           draggable={!moverEtapa.isPending}
-                          onDragStart={() => setArrastando(item.id)}
+                          onDragStart={(e) => { e.dataTransfer.setData("text/plain", item.id); e.dataTransfer.effectAllowed = "move"; setArrastando(item.id); }}
                           onDragEnd={() => { setArrastando(null); setColunaAlvo(null); }}
                           onClick={() => { setEtapaInicial(undefined); setLeadSelecionado(item.id); }}
                           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setEtapaInicial(undefined); setLeadSelecionado(item.id); } }}
@@ -472,7 +490,7 @@ export function CrmPage() {
                         >
                           <p className="truncate text-sm font-medium">{item.nome}</p>
                           <p className="truncate text-sm font-medium">{item.telefone}</p>
-                          <p className={`mt-0.5 h-4 text-[11px] font-medium ${destaqueCard(item, ehAdminOuGestor).texto}`}>
+                          <p title={destaqueCard(item, ehAdminOuGestor).rotulo} className={`mt-0.5 min-h-4 text-[11px] font-medium break-words ${destaqueCard(item, ehAdminOuGestor).texto}`}>
                             {destaqueCard(item, ehAdminOuGestor).rotulo}
                           </p>
                           <p className={`mt-0.5 h-4 truncate text-[11px] ${textoProximaAcao(item).classe}`}>

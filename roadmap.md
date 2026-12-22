@@ -4,7 +4,9 @@
 - [x] Etapa 1: compatibilidade de modelos antigos e correção do aviso de domínios (commit 0bc0dbbf).
 - [x] Etapa 2: e-mail confirmado pelo owner, com print “E-mail confirmado”.
 - [x] Etapa 3a: Kanban existente conferido; perda/descarte por arraste abre a ficha para confirmar; testes de regras, CRM e navegação estática aprovados.
-- [ ] Etapa 3a (owner): publicar e conferir no CRM com a conta da imobiliária; não criar nem alterar leads reais em testes automáticos.
+- [x] Etapa 3a (owner): criou lead de teste e conferiu o descarte; apontou rolagem e indicação incorreta no cartão.
+- [x] Etapa 3a: ajustar rolagem nas bordas durante o arraste e indicação do andamento/motivo salvo.
+- [ ] Etapa 3a (owner): publicar os dois ajustes e repetir o arraste no CRM com a conta da imobiliária; não alterar leads reais em testes automáticos.
 - [ ] Etapa 3b: tour virtual e vídeo nas fichas, após concluir o Kanban.
 - [ ] Etapa 3c: métricas e rastreamento; identificar o que já existe e os identificadores necessários do owner.
 - [ ] Etapa 3d: domínio próprio; verificar o estado real antes de executar, preservando conexão pelo suporte e regras do plano.
